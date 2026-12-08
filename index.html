@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>M.Tech DS • Attendance 80%</title>
+
+  <!-- Apple iOS Home Screen PWA Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DS Attendance" />
+  <meta name="theme-color" content="#F5F5F7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#09090B" media="(prefers-color-scheme: dark)" />
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    (function configureTailwind() {
+      const config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'sans-serif'],
+            },
+            colors: {
+              ios: {
+                bgLight: '#F5F5F7',
+                cardLight: '#FFFFFF',
+                bgDark: '#09090B',
+                cardDark: '#141417',
+                elevatedDark: '#1E1E24',
+              }
+            },
+            boxShadow: {
+              'soft': '0 4px 20px -2px rgba(0, 0, 0, 0.04), 0 1px 3px -1px rgba(0, 0, 0, 0.02)',
+              'glow': '0 8px 30px -4px rgba(79, 70, 229, 0.25)',
+            }
+          }
+        }
+      };
+
+      if (window.tailwind) {
+        window.tailwind.config = config;
+      } else {
+        window.addEventListener('load', () => {
+          if (window.tailwind) {
+            window.tailwind.config = config;
+          }
+        });
+      }
+    })();
+  </script>
+
+  <style>
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+
+    html, body {
+      overscroll-behavior-y: none;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+      max-width: 100vw;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+
+    .safe-top {
+      padding-top: calc(var(--sat) + 14px);
+    }
+
+    .safe-bottom {
+      padding-bottom: calc(var(--sab) + 12px);
+    }
+
+    .main-scroll {
+      padding-bottom: calc(var(--sab) + 104px);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Smooth SVG Ring Transition */
+    .ring-progress {
+      transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.25);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 22px;
+      width: 22px;
+      border-radius: 50%;
+      background: #4F46E5;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.45);
+      margin-top: -8px;
+    }
+
+    @keyframes fadeSlideUp {
+      0% { transform: translateY(8px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    .animate-view {
+      animation: fadeSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  </style>
+</head>
+<body class="bg-ios-bgLight text-zinc-900 dark:bg-ios-bgDark dark:text-zinc-100 font-sans select-none transition-colors duration-300">
+
+  <!-- Top Translucent Glass Header -->
+  <header class="sticky top-0 z-30 backdrop-blur-2xl bg-ios-bgLight/80 dark:bg-ios-bgDark/80 border-b border-zinc-200/60 dark:border-zinc-800/70 safe-top px-5 pb-3.5">
+    <div class="max-w-md mx-auto flex items-center justify-between">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wider uppercase text-indigo-600 dark:text-indigo-400">
+            <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse"></span>
+            II SEM • M.Tech DS
+          </span>
+          <span class="text-zinc-300 dark:text-zinc-700">•</span>
+          <span class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">D-105</span>
+        </div>
+        <h1 id="headerTitle" class="text-[22px] font-extrabold tracking-tight text-zinc-900 dark:text-white mt-0.5">Today</h1>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="openInstallModal()" aria-label="Install App"
+          class="w-9 h-9 rounded-full bg-white dark:bg-ios-elevatedDark border border-zinc-200/80 dark:border-zinc-800 shadow-soft flex items-center justify-center text-zinc-600 dark:text-zinc-300 active:scale-90 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+        </button>
+
+        <button onclick="toggleTheme()" aria-label="Toggle Theme"
+          class="w-9 h-9 rounded-full bg-white dark:bg-ios-elevatedDark border border-zinc-200/80 dark:border-zinc-800 shadow-soft flex items-center justify-center text-zinc-600 dark:text-zinc-300 active:scale-90 transition">
+          <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg class="w-4 h-4 block dark:hidden text-zinc-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-md mx-auto px-4 pt-4 main-scroll space-y-5">
+
+    <!-- Sleek Install Prompt Pill -->
+    <div id="safariBanner" class="hidden rounded-2xl bg-zinc-900 dark:bg-zinc-800/90 text-white p-3.5 shadow-lg border border-zinc-800 dark:border-zinc-700/80 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-500 to-violet-500 flex items-center justify-center shrink-0 shadow-inner font-black text-xs">
+          DS
+        </div>
+        <div class="text-xs leading-snug">
+          <p class="font-bold text-white">Add to iPhone Home Screen</p>
+          <p class="text-zinc-400 text-[11px]">Tap <span class="text-zinc-200 font-semibold">Share</span> → <span class="text-zinc-200 font-semibold">Add to Home Screen</span></p>
+        </div>
+      </div>
+      <button onclick="dismissSafariBanner()" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs text-zinc-300">✕</button>
+    </div>
+
+    <!-- ==================== TAB 1: TODAY / DAILY VIEW ==================== -->
+    <section id="view-today" class="space-y-4 animate-view">
+      <!-- Hero Attendance Ring Card -->
+      <div id="todaySummaryCard" class="rounded-[26px] bg-white dark:bg-ios-cardDark p-5 shadow-soft border border-zinc-200/70 dark:border-zinc-800/80">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Sleek Horizontal Date Scroller & Pill Controls -->
+      <div class="rounded-[24px] bg-white dark:bg-ios-cardDark p-3.5 shadow-soft border border-zinc-200/70 dark:border-zinc-800/80 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <button onclick="shiftDate(-1)" class="w-10 h-10 rounded-full bg-zinc-100 dark:bg-ios-elevatedDark flex items-center justify-center text-zinc-700 dark:text-zinc-300 active:scale-90 transition" aria-label="Previous Day">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+
+          <div class="flex-1 text-center">
+            <div class="relative inline-flex items-center justify-center">
+              <span id="formattedDateHeading" class="text-[16px] font-extrabold tracking-tight text-zinc-900 dark:text-white pointer-events-none">
+                Tue, Dec 8, 2026
+              </span>
+              <input type="date" id="datePicker" min="2026-11-30" max="2027-04-17" onchange="onDatePick(this.value)"
+                class="absolute inset-0 opacity-0 w-full h-full cursor-pointer" aria-label="Choose Date" />
+            </div>
+            <div id="dayMetaBadges" class="flex flex-wrap items-center justify-center gap-1.5 mt-1">
+              <!-- CD badge & Timetable day badge -->
+            </div>
+          </div>
+
+          <button onclick="shiftDate(1)" class="w-10 h-10 rounded-full bg-zinc-100 dark:bg-ios-elevatedDark flex items-center justify-center text-zinc-700 dark:text-zinc-300 active:scale-90 transition" aria-label="Next Day">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-zinc-100 dark:border-zinc-800/80">
+          <button onclick="goToToday()" class="px-3.5 py-2 rounded-full text-xs font-semibold bg-zinc-100 hover:bg-zinc-200/70 text-zinc-700 dark:bg-ios-elevatedDark dark:text-zinc-300 active:scale-95 transition">
+            Today (Dec 8)
+          </button>
+          <button id="markAllBtn" onclick="markAllDayAttended()" class="px-4 py-2 rounded-full text-xs font-bold bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-sm active:scale-95 transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-emerald-400 dark:text-emerald-600" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            Mark All Attended
+          </button>
+        </div>
+      </div>
+
+      <!-- Daily Classes List -->
+      <div id="dailyClassesContainer" class="space-y-3.5">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: COURSES & 80% ANALYTICS ==================== -->
+    <section id="view-courses" class="hidden space-y-4 animate-view">
+      <div id="overallCourseBanner" class="rounded-[26px] bg-gradient-to-br from-zinc-900 via-zinc-900 to-indigo-950 text-white p-5 shadow-lg border border-zinc-800">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div id="coursesListContainer" class="space-y-3.5">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: ACADEMIC CALENDAR ==================== -->
+    <section id="view-calendar" class="hidden space-y-4 animate-view">
+      <div class="flex gap-2 overflow-x-auto no-scrollbar py-0.5" id="monthPills">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="rounded-[26px] bg-white dark:bg-ios-cardDark p-5 shadow-soft border border-zinc-200/70 dark:border-zinc-800/80">
+        <div class="flex items-center justify-between mb-4">
+          <h2 id="calMonthTitle" class="text-lg font-extrabold tracking-tight">December 2026</h2>
+          <span id="calMonthStats" class="text-[11px] font-bold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300"></span>
+        </div>
+
+        <div class="grid grid-cols-7 text-center text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-2.5">
+          <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
+        </div>
+
+        <div id="calendarGrid" class="grid grid-cols-7 gap-1.5">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="mt-4 pt-3.5 border-t border-zinc-100 dark:border-zinc-800/80 grid grid-cols-2 gap-2.5 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+          <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> All Attended</div>
+          <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-rose-500"></span> Has Absence</div>
+          <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-amber-500"></span> Working Sat Swap</div>
+          <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-indigo-500"></span> Mid-Term Exams</div>
+        </div>
+      </div>
+
+      <div id="monthEventsCard" class="rounded-[24px] bg-white dark:bg-ios-cardDark p-4 shadow-soft border border-zinc-200/70 dark:border-zinc-800/80 space-y-2.5">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: BUNK PLANNER & DATA BACKUP ==================== -->
+    <section id="view-planner" class="hidden space-y-4 animate-view">
+      <div class="rounded-[26px] bg-white dark:bg-ios-cardDark p-5 shadow-soft border border-zinc-200/70 dark:border-zinc-800/80 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-extrabold tracking-tight">What-If Bunk Simulator</h2>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400">Simulate missing upcoming hours</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">80% Rule</span>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">Course</label>
+          <select id="simCourseSelect" onchange="updateSimulator()"
+            class="w-full p-3.5 rounded-2xl bg-zinc-100 dark:bg-ios-elevatedDark text-xs font-bold text-zinc-800 dark:text-zinc-100 focus:outline-none border border-transparent focus:border-indigo-500">
+          </select>
+        </div>
+
+        <div class="pt-1">
+          <div class="flex justify-between text-xs font-bold mb-2">
+            <span class="text-zinc-600 dark:text-zinc-300">Future Hours to Miss</span>
+            <span id="simMissVal" class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 font-extrabold">0 hrs</span>
+          </div>
+          <input type="range" id="simMissRange" min="0" max="25" value="0" oninput="updateSimulator()"
+            class="w-full cursor-pointer" />
+        </div>
+
+        <div id="simResultBox" class="p-4 rounded-2xl bg-zinc-50 dark:bg-ios-elevatedDark/80 border border-zinc-200/60 dark:border-zinc-800 text-xs space-y-2">
+          <!-- Simulator output -->
+        </div>
+      </div>
+
+      <div class="rounded-[26px] bg-white dark:bg-ios-cardDark p-5 shadow-soft border border-zinc-200/70 dark:border-zinc-800/80 space-y-3">
+        <div>
+          <h3 class="text-base font-extrabold tracking-tight">Semester Quota (CD 1 – CD 90)</h3>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400">Total hours across 90 working days including Saturday swaps</p>
+        </div>
+        <div id="quotaBreakdownList" class="divide-y divide-zinc-100 dark:divide-zinc-800/80">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <div class="rounded-[26px] bg-white dark:bg-ios-cardDark p-5 shadow-soft border border-zinc-200/70 dark:border-zinc-800/80 space-y-3.5">
+        <div>
+          <h3 class="text-base font-extrabold tracking-tight">Backup & Sync</h3>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400">Stored locally on your iPhone. Export JSON to safeguard records.</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="exportJSON()" class="py-3 px-4 rounded-2xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-bold shadow-sm active:scale-95 transition">
+            Export JSON
+          </button>
+          <label class="py-3 px-4 rounded-2xl bg-zinc-100 dark:bg-ios-elevatedDark text-center text-xs font-bold cursor-pointer active:scale-95 transition">
+            Import JSON
+            <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+          </label>
+        </div>
+
+        <div class="pt-3 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between">
+          <span class="text-[11px] text-zinc-500">Restore Nov 30 – Dec 7 defaults</span>
+          <button onclick="confirmResetModal()" class="px-3 py-1.5 rounded-full bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400 text-[11px] font-bold active:scale-95 transition">
+            Reset Data
+          </button>
+        </div>
+      </div>
+
+      <div class="text-center text-[11px] text-zinc-400 pb-4 space-y-0.5">
+        <p class="font-semibold text-zinc-500 dark:text-zinc-400">Advisor: Dr. Mithun Kumar Kar</p>
+        <p>Academic Block 4 • Room D-105 • AY 2026–2027</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Floating Glass iOS Bottom Tab Bar -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 pointer-events-none safe-bottom px-4">
+    <div class="max-w-sm mx-auto pointer-events-auto rounded-full backdrop-blur-2xl bg-white/85 dark:bg-zinc-900/85 border border-zinc-200/80 dark:border-zinc-800/90 shadow-xl px-2 py-1.5 grid grid-cols-4">
+      <button onclick="switchTab('today')" id="tab-today" class="tab-btn flex flex-col items-center justify-center py-1.5 rounded-full text-indigo-600 dark:text-indigo-400 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+        </svg>
+        <span class="text-[10px] font-bold mt-0.5">Today</span>
+      </button>
+
+      <button onclick="switchTab('courses')" id="tab-courses" class="tab-btn flex flex-col items-center justify-center py-1.5 rounded-full text-zinc-400 dark:text-zinc-500 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
+        </svg>
+        <span class="text-[10px] font-bold mt-0.5">Courses</span>
+      </button>
+
+      <button onclick="switchTab('calendar')" id="tab-calendar" class="tab-btn flex flex-col items-center justify-center py-1.5 rounded-full text-zinc-400 dark:text-zinc-500 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+        <span class="text-[10px] font-bold mt-0.5">Calendar</span>
+      </button>
+
+      <button onclick="switchTab('planner')" id="tab-planner" class="tab-btn flex flex-col items-center justify-center py-1.5 rounded-full text-zinc-400 dark:text-zinc-500 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        </svg>
+        <span class="text-[10px] font-bold mt-0.5">Planner</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Custom iOS-style Modal -->
+  <div id="customModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-md p-4">
+    <div class="w-full max-w-sm rounded-[28px] bg-white dark:bg-ios-cardDark p-6 shadow-2xl border border-zinc-200 dark:border-zinc-800 animate-view space-y-4">
+      <div id="modalContent"></div>
+      <div id="modalActions" class="flex gap-2.5 justify-end"></div>
+    </div>
+  </div>
+
+  <!-- Sleek Floating Toast -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-zinc-900/95 dark:bg-white/95 text-white dark:text-zinc-900 text-xs font-bold shadow-xl backdrop-blur-md">
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. EXACT COURSES & WEEKLY TIMETABLE (II SEM M.Tech-DS 2026-2028, Room D 105)
+     * ============================================================================
+     */
+    const COURSES = {
+      '26DS611': {
+        code: '26DS611',
+        name: 'Deep Learning',
+        short: 'Deep Learning',
+        faculty: 'Dr. Sowmya V',
+        accentHex: '#4F46E5',
+        dotColor: 'bg-indigo-500',
+        badgeBg: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/90 dark:text-indigo-300',
+        barColor: 'bg-indigo-500'
+      },
+      '26DS634': {
+        code: '26DS634',
+        name: 'Text Mining and Analytics',
+        short: 'Text Mining',
+        faculty: 'Dr. Premjith B',
+        accentHex: '#10B981',
+        dotColor: 'bg-emerald-500',
+        badgeBg: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/90 dark:text-emerald-300',
+        barColor: 'bg-emerald-500'
+      },
+      '26DS632': {
+        code: '26DS632',
+        name: 'Intro to Statistical Modeling & PGM',
+        short: 'Stat Modeling & PGM',
+        faculty: 'Dr. Biswajit Das',
+        accentHex: '#F59E0B',
+        dotColor: 'bg-amber-500',
+        badgeBg: 'bg-amber-50 text-amber-700 dark:bg-amber-950/90 dark:text-amber-300',
+        barColor: 'bg-amber-500'
+      },
+      '26DS637': {
+        code: '26DS637',
+        name: 'Multimodal Artificial Intelligence',
+        short: 'Multimodal AI',
+        faculty: 'Dr. Premjith B',
+        accentHex: '#8B5CF6',
+        dotColor: 'bg-violet-500',
+        badgeBg: 'bg-violet-50 text-violet-700 dark:bg-violet-950/90 dark:text-violet-300',
+        barColor: 'bg-violet-500'
+      },
+      '26DS742': {
+        code: '26DS742',
+        name: 'Reinforcement Learning',
+        short: 'Reinforcement Learning',
+        faculty: 'Dr. Biswajit Das',
+        accentHex: '#F43F5E',
+        dotColor: 'bg-rose-500',
+        badgeBg: 'bg-rose-50 text-rose-700 dark:bg-rose-950/90 dark:text-rose-300',
+        barColor: 'bg-rose-500'
+      },
+      '26DS736': {
+        code: '26DS736',
+        name: 'Deep Learning for Visual Recognition',
+        short: 'DL Visual Recognition',
+        faculty: 'Dr. Sowmya V',
+        accentHex: '#0EA5E9',
+        dotColor: 'bg-sky-500',
+        badgeBg: 'bg-sky-50 text-sky-700 dark:bg-sky-950/90 dark:text-sky-300',
+        barColor: 'bg-sky-500'
+      },
+      '26CUL500': {
+        code: '26CUL500',
+        name: 'IAM Meditation',
+        short: 'IAM Meditation',
+        faculty: 'Dr. Geetha P',
+        accentHex: '#14B8A6',
+        dotColor: 'bg-teal-500',
+        badgeBg: 'bg-teal-50 text-teal-700 dark:bg-teal-950/90 dark:text-teal-300',
+        barColor: 'bg-teal-500'
+      }
+    };
+
+    const WEEKLY_TIMETABLE = {
+      1: {
+        dayName: 'Monday',
+        blocks: [
+          {
+            id: 'MON_B1',
+            courseCode: '26DS611',
+            timeRange: '08:50 – 10:30',
+            slots: [
+              { slotId: 'S2', label: '08:50 – 09:40' },
+              { slotId: 'S3', label: '09:40 – 10:30' }
+            ]
+          },
+          {
+            id: 'MON_B2',
+            courseCode: '26DS736',
+            timeRange: '01:15 – 02:55',
+            slots: [
+              { slotId: 'S8', label: '01:15 – 02:05' },
+              { slotId: 'S9', label: '02:05 – 02:55' }
+            ]
+          }
+        ],
+        nonCreditNote: '10:45–01:15 CIR • 08:00 & 02:55–05:25 Evaluation'
+      },
+      2: {
+        dayName: 'Tuesday',
+        blocks: [
+          {
+            id: 'TUE_B1',
+            courseCode: '26DS634',
+            timeRange: '08:50 – 10:30',
+            slots: [
+              { slotId: 'S2', label: '08:50 – 09:40' },
+              { slotId: 'S3', label: '09:40 – 10:30' }
+            ]
+          },
+          {
+            id: 'TUE_B2',
+            courseCode: '26DS632',
+            timeRange: '10:45 – 01:15',
+            slots: [
+              { slotId: 'S4', label: '10:45 – 11:35' },
+              { slotId: 'S5', label: '11:35 – 12:25' },
+              { slotId: 'S6', label: '12:25 – 01:15' }
+            ]
+          },
+          {
+            id: 'TUE_B3',
+            courseCode: '26DS736',
+            timeRange: '01:15 – 03:45',
+            slots: [
+              { slotId: 'S8', label: '01:15 – 02:05' },
+              { slotId: 'S9', label: '02:05 – 02:55' },
+              { slotId: 'S10', label: '02:55 – 03:45' }
+            ]
+          }
+        ],
+        nonCreditNote: '08:00 & 03:45–05:25 Evaluation'
+      },
+      3: {
+        dayName: 'Wednesday',
+        blocks: [
+          {
+            id: 'WED_B1',
+            courseCode: '26DS632',
+            timeRange: '08:50 – 10:30',
+            slots: [
+              { slotId: 'S2', label: '08:50 – 09:40' },
+              { slotId: 'S3', label: '09:40 – 10:30' }
+            ]
+          },
+          {
+            id: 'WED_B2',
+            courseCode: '26CUL500',
+            timeRange: '10:45 – 11:35',
+            slots: [
+              { slotId: 'S4', label: '10:45 – 11:35' }
+            ]
+          },
+          {
+            id: 'WED_B3',
+            courseCode: '26DS637',
+            timeRange: '01:15 – 03:45',
+            slots: [
+              { slotId: 'S8', label: '01:15 – 02:05' },
+              { slotId: 'S9', label: '02:05 – 02:55' },
+              { slotId: 'S10', label: '02:55 – 03:45' }
+            ]
+          }
+        ],
+        nonCreditNote: '08:00, 11:35–01:15 & 03:45–05:25 Evaluation'
+      },
+      4: {
+        dayName: 'Thursday',
+        blocks: [
+          {
+            id: 'THU_B1',
+            courseCode: '26DS742',
+            timeRange: '08:50 – 10:30',
+            slots: [
+              { slotId: 'S2', label: '08:50 – 09:40' },
+              { slotId: 'S3', label: '09:40 – 10:30' }
+            ]
+          },
+          {
+            id: 'THU_B2',
+            courseCode: '26DS634',
+            timeRange: '10:45 – 01:15',
+            slots: [
+              { slotId: 'S4', label: '10:45 – 11:35' },
+              { slotId: 'S5', label: '11:35 – 12:25' },
+              { slotId: 'S6', label: '12:25 – 01:15' }
+            ]
+          },
+          {
+            id: 'THU_B3',
+            courseCode: '26DS611',
+            timeRange: '01:15 – 02:55',
+            slots: [
+              { slotId: 'S8', label: '01:15 – 02:05' },
+              { slotId: 'S9', label: '02:05 – 02:55' }
+            ]
+          }
+        ],
+        nonCreditNote: '08:00 & 02:55–05:25 Evaluation'
+      },
+      5: {
+        dayName: 'Friday',
+        blocks: [
+          {
+            id: 'FRI_B1',
+            courseCode: '26DS637',
+            timeRange: '08:50 – 10:30',
+            slots: [
+              { slotId: 'S2', label: '08:50 – 09:40' },
+              { slotId: 'S3', label: '09:40 – 10:30' }
+            ]
+          },
+          {
+            id: 'FRI_B2',
+            courseCode: '26DS611',
+            timeRange: '10:45 – 12:25',
+            slots: [
+              { slotId: 'S4', label: '10:45 – 11:35' },
+              { slotId: 'S5', label: '11:35 – 12:25' }
+            ]
+          },
+          {
+            id: 'FRI_B3',
+            courseCode: '26DS742',
+            timeRange: '02:05 – 04:35',
+            slots: [
+              { slotId: 'S9', label: '02:05 – 02:55' },
+              { slotId: 'S10', label: '02:55 – 03:45' },
+              { slotId: 'S11', label: '03:45 – 04:35' }
+            ]
+          }
+        ],
+        nonCreditNote: '08:00, 12:25–01:15 & 04:35–05:25 Evaluation'
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 2. EXACT ACADEMIC CALENDAR ENGINE (Nov 30, 2026 -> Apr 17, 2027)
+     * ============================================================================
+     */
+    const DEFAULT_TODAY_ISO = '2026-12-08';
+    const SEM_START_ISO = '2026-11-30';
+    const SEM_END_ISO = '2027-04-16';
+    const END_SEM_EXAM_ISO = '2027-04-17';
+
+    const NON_WORKING_DATES = {
+      '2026-12-06': 'Sunday Holiday',
+      '2026-12-12': '2nd Saturday Holiday',
+      '2026-12-13': 'Sunday Holiday',
+      '2026-12-20': 'Sunday Holiday',
+      '2026-12-25': 'Christmas Holiday',
+      '2026-12-26': '4th Saturday Holiday',
+      '2026-12-27': 'Sunday Holiday',
+      '2027-01-01': 'New Year Holiday',
+      '2027-01-02': 'Saturday Holiday',
+      '2027-01-03': 'Sunday Holiday',
+      '2027-01-10': 'Sunday Holiday',
+      '2027-01-11': 'Winter Break',
+      '2027-01-12': 'Winter Break',
+      '2027-01-13': 'Winter Break',
+      '2027-01-14': 'Winter Break',
+      '2027-01-15': 'Pongal Holiday',
+      '2027-01-16': 'Uzhavar Thirunal Holiday',
+      '2027-01-17': 'Sunday Holiday',
+      '2027-01-18': 'Winter Break',
+      '2027-01-19': 'Winter Break',
+      '2027-01-20': 'Winter Break',
+      '2027-01-21': 'Winter Break',
+      '2027-01-22': 'Winter Break',
+      '2027-01-23': 'Thaipoosam Holiday',
+      '2027-01-24': 'Sunday Holiday',
+      '2027-01-25': 'Winter Break',
+      '2027-01-26': 'Republic Day Holiday',
+      '2027-01-31': 'Sunday Holiday',
+      '2027-02-07': 'Sunday Holiday',
+      '2027-02-13': '2nd Saturday Holiday',
+      '2027-02-14': 'Sunday Holiday',
+      '2027-02-21': 'Sunday Holiday',
+      '2027-02-27': '4th Saturday Holiday',
+      '2027-02-28': 'Sunday Holiday',
+      '2027-03-07': 'Sunday Holiday',
+      '2027-03-10': 'Ramzan Holiday',
+      '2027-03-13': '2nd Saturday Holiday',
+      '2027-03-14': 'Sunday Holiday',
+      '2027-03-21': 'Sunday Holiday',
+      '2027-03-26': 'Good Friday Holiday',
+      '2027-03-27': '4th Saturday Holiday',
+      '2027-03-28': 'Sunday Holiday',
+      '2027-04-04': 'Sunday Holiday',
+      '2027-04-08': 'Ugadi Holiday',
+      '2027-04-10': '2nd Saturday Holiday',
+      '2027-04-11': 'Sunday Holiday',
+      '2027-04-14': 'Tamil New Year Holiday',
+      '2027-04-15': 'Vishu Holiday'
+    };
+
+    const SATURDAY_SWAPS = {
+      '2026-12-05': { ttDay: 2, label: "Tuesday's Timetable" },
+      '2026-12-19': { ttDay: 3, label: "Wednesday's Timetable" },
+      '2027-01-09': { ttDay: 4, label: "Thursday's Timetable" },
+      '2027-01-30': { ttDay: 5, label: "Friday's Timetable" },
+      '2027-02-06': { ttDay: 1, label: "Monday's Timetable" },
+      '2027-02-20': { ttDay: 2, label: "Tuesday's Timetable" },
+      '2027-03-06': { ttDay: 3, label: "Wednesday's Timetable" },
+      '2027-03-20': { ttDay: 4, label: "Thursday's Timetable" },
+      '2027-04-03': { ttDay: 5, label: "Friday's Timetable" }
+    };
+
+    const SPECIAL_NOTES = {
+      '2026-11-30': 'Commencement of Even Sem (I Year M.Tech)',
+      '2027-01-08': 'Campus level Pongal Celebration (Culturals)',
+      '2027-01-09': 'Campus level Pongal Celebration (Feast)',
+      '2027-02-04': 'Anokha Techfest',
+      '2027-02-05': 'Anokha Techfest',
+      '2027-02-06': 'Anokha Techfest',
+      '2027-02-08': 'Mid-Term Exams (I Year M.Tech)',
+      '2027-02-09': 'Mid-Term Exams (I Year M.Tech)',
+      '2027-02-10': 'Mid-Term Exams (I Year M.Tech)',
+      '2027-02-11': 'Mid-Term Exams (I Year M.Tech)',
+      '2027-02-12': 'Mid-Term Exams (I Year M.Tech)',
+      '2027-03-04': 'Amritotsavam',
+      '2027-03-05': 'Amritotsavam',
+      '2027-03-06': 'Maha Sivarathri',
+      '2027-03-12': 'Institution Day',
+      '2027-03-19': 'Campus level Ugadi Celebration (Culturals)',
+      '2027-03-20': 'Campus level Ugadi Celebration (Feast)',
+      '2027-03-22': 'Campus level Holi Celebration',
+      '2027-04-16': 'Last Instruction Day (CD 90)',
+      '2027-04-17': "End Semester Exams Start (Monday's Timetable)"
+    };
+
+    const CALENDAR_MAP = {};
+    const WORKING_DAYS_LIST = [];
+
+    function parseISO(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function toISO(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    (function buildAcademicCalendar() {
+      let cursor = parseISO(SEM_START_ISO);
+      const end = parseISO(END_SEM_EXAM_ISO);
+      let cdCounter = 0;
+
+      while (cursor <= end) {
+        const iso = toISO(cursor);
+        const dow = cursor.getDay();
+
+        if (iso === END_SEM_EXAM_ISO) {
+          CALENDAR_MAP[iso] = {
+            iso,
+            dow,
+            isWorking: false,
+            isExamStart: true,
+            cd: null,
+            ttDay: 1,
+            reason: SPECIAL_NOTES[iso],
+            note: SPECIAL_NOTES[iso]
+          };
+        } else if (NON_WORKING_DATES[iso] || dow === 0 || (dow === 6 && !SATURDAY_SWAPS[iso])) {
+          CALENDAR_MAP[iso] = {
+            iso,
+            dow,
+            isWorking: false,
+            cd: null,
+            ttDay: null,
+            reason: NON_WORKING_DATES[iso] || (dow === 0 ? 'Sunday Holiday' : 'Saturday Holiday'),
+            note: SPECIAL_NOTES[iso] || null
+          };
+        } else {
+          cdCounter += 1;
+          const isSatSwap = dow === 6 && !!SATURDAY_SWAPS[iso];
+          const ttDay = isSatSwap ? SATURDAY_SWAPS[iso].ttDay : dow;
+          const entry = {
+            iso,
+            dow,
+            isWorking: true,
+            cd: cdCounter,
+            ttDay,
+            isSatSwap,
+            swapLabel: isSatSwap ? SATURDAY_SWAPS[iso].label : null,
+            isMidTerm: iso >= '2027-02-08' && iso <= '2027-02-12',
+            note: SPECIAL_NOTES[iso] || null
+          };
+          CALENDAR_MAP[iso] = entry;
+          WORKING_DAYS_LIST.push(entry);
+        }
+
+        cursor.setDate(cursor.getDate() + 1);
+      }
+    })();
+
+    /**
+     * ============================================================================
+     * 3. STATE MANAGEMENT & LOCALSTORAGE PERSISTENCE
+     * ============================================================================
+     */
+    const STORAGE_KEY = 'mtech_ds_sem2_attendance_v1';
+    const THEME_KEY = 'mtech_ds_theme_v1';
+
+    let appState = {
+      records: {},
+      selectedDate: DEFAULT_TODAY_ISO,
+      activeTab: 'today',
+      calMonth: '2026-12'
+    };
+
+    function getDefaultSeededRecords() {
+      const records = {};
+      for (const day of WORKING_DAYS_LIST) {
+        if (day.iso < DEFAULT_TODAY_ISO) {
+          records[day.iso] = {};
+          const tt = WEEKLY_TIMETABLE[day.ttDay];
+          for (const block of tt.blocks) {
+            for (const slot of block.slots) {
+              records[day.iso][`${block.id}_${slot.slotId}`] = 'attended';
+            }
+          }
+        }
+      }
+      return records;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.records === 'object') {
+            appState.records = parsed.records;
+            return;
+          }
+        }
+      } catch (e) {
+        console.error('Failed to read localStorage:', e);
+      }
+      appState.records = getDefaultSeededRecords();
+      saveState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          records: appState.records,
+          updatedAt: new Date().toISOString()
+        }));
+      } catch (e) {
+        console.error('Failed to write localStorage:', e);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 4. 80% ATTENDANCE ANALYTICS & BUNK CALCULATOR ENGINE
+     * ============================================================================
+     */
+    function computeStats() {
+      const stats = {};
+      for (const code of Object.keys(COURSES)) {
+        stats[code] = {
+          code,
+          attended: 0,
+          absent: 0,
+          cancelled: 0,
+          conducted: 0,
+          totalSemesterHours: 0,
+          remainingScheduledHours: 0
+        };
+      }
+
+      for (const day of WORKING_DAYS_LIST) {
+        const tt = WEEKLY_TIMETABLE[day.ttDay];
+        const dayRec = appState.records[day.iso] || {};
+
+        for (const block of tt.blocks) {
+          const c = stats[block.courseCode];
+          for (const slot of block.slots) {
+            const key = `${block.id}_${slot.slotId}`;
+            const status = dayRec[key] || null;
+
+            if (status === 'cancelled') {
+              c.cancelled += 1;
+            } else {
+              c.totalSemesterHours += 1;
+              if (status === 'attended') {
+                c.attended += 1;
+                c.conducted += 1;
+              } else if (status === 'absent') {
+                c.absent += 1;
+                c.conducted += 1;
+              } else {
+                c.remainingScheduledHours += 1;
+              }
+            }
+          }
+        }
+      }
+
+      let totalAttended = 0;
+      let totalConducted = 0;
+      let totalSemesterAll = 0;
+      let totalRemainingAll = 0;
+
+      for (const code of Object.keys(stats)) {
+        const s = stats[code];
+        totalAttended += s.attended;
+        totalConducted += s.conducted;
+        totalSemesterAll += s.totalSemesterHours;
+        totalRemainingAll += s.remainingScheduledHours;
+
+        s.pct = s.conducted > 0 ? (s.attended / s.conducted) * 100 : 100;
+
+        s.currentSafeBunks = s.conducted > 0
+          ? Math.max(0, Math.floor((s.attended - 0.8 * s.conducted) / 0.8))
+          : 0;
+
+        const maxSemesterAbsences = Math.floor(0.20 * s.totalSemesterHours);
+        s.semesterSafeBunksLeft = Math.max(0, maxSemesterAbsences - s.absent);
+        s.maxPossiblePct = s.totalSemesterHours > 0
+          ? ((s.attended + s.remainingScheduledHours) / s.totalSemesterHours) * 100
+          : 100;
+
+        if (s.conducted > 0 && s.pct < 80) {
+          s.neededToRecover = Math.ceil((0.8 * s.conducted - s.attended) / 0.2 - 1e-9);
+        } else {
+          s.neededToRecover = 0;
+        }
+      }
+
+      const overallPct = totalConducted > 0 ? (totalAttended / totalConducted) * 100 : 100;
+      const overallNeeded = (totalConducted > 0 && overallPct < 80)
+        ? Math.ceil((0.8 * totalConducted - totalAttended) / 0.2 - 1e-9)
+        : 0;
+      const overallCurrentSafeBunks = totalConducted > 0
+        ? Math.max(0, Math.floor((totalAttended - 0.8 * totalConducted) / 0.8))
+        : 0;
+
+      return {
+        byCourse: stats,
+        overall: {
+          attended: totalAttended,
+          conducted: totalConducted,
+          totalSemesterHours: totalSemesterAll,
+          remainingHours: totalRemainingAll,
+          pct: overallPct,
+          neededToRecover: overallNeeded,
+          currentSafeBunks: overallCurrentSafeBunks
+        }
+      };
+    }
+
+    /**
+     * ============================================================================
+     * 5. ATTENDANCE MARKING ACTIONS
+     * ============================================================================
+     */
+    function setSlotStatus(iso, slotKey, newStatus) {
+      if (!appState.records[iso]) appState.records[iso] = {};
+      if (appState.records[iso][slotKey] === newStatus) {
+        delete appState.records[iso][slotKey];
+      } else {
+        appState.records[iso][slotKey] = newStatus;
+      }
+      saveState();
+      renderAll();
+    }
+
+    function setBlockStatus(iso, blockId, newStatus) {
+      const dayInfo = CALENDAR_MAP[iso];
+      if (!dayInfo || !dayInfo.isWorking) return;
+      const block = WEEKLY_TIMETABLE[dayInfo.ttDay].blocks.find(b => b.id === blockId);
+      if (!block) return;
+
+      if (!appState.records[iso]) appState.records[iso] = {};
+      const allSame = block.slots.every(s => appState.records[iso][`${block.id}_${s.slotId}`] === newStatus);
+
+      for (const s of block.slots) {
+        const key = `${block.id}_${s.slotId}`;
+        if (allSame) {
+          delete appState.records[iso][key];
+        } else {
+          appState.records[iso][key] = newStatus;
+        }
+      }
+      saveState();
+      renderAll();
+    }
+
+    function markAllDayAttended() {
+      const iso = appState.selectedDate;
+      const dayInfo = CALENDAR_MAP[iso];
+      if (!dayInfo || !dayInfo.isWorking) {
+        showToast('No regular classes on this date');
+        return;
+      }
+      if (!appState.records[iso]) appState.records[iso] = {};
+      const tt = WEEKLY_TIMETABLE[dayInfo.ttDay];
+      for (const block of tt.blocks) {
+        for (const s of block.slots) {
+          appState.records[iso][`${block.id}_${s.slotId}`] = 'attended';
+        }
+      }
+      saveState();
+      renderAll();
+      showToast('All classes marked Attended ✓');
+    }
+
+    /**
+     * ============================================================================
+     * 6. UI RENDERING FUNCTIONS (SLEEK APPLE-INSPIRED DESIGN)
+     * ============================================================================
+     */
+    function getStatusStyle(pct) {
+      if (pct >= 80) {
+        return {
+          text: 'text-emerald-600 dark:text-emerald-400',
+          stroke: '#10B981',
+          bg: 'bg-emerald-500',
+          pill: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-300',
+        };
+      } else if (pct >= 75) {
+        return {
+          text: 'text-amber-600 dark:text-amber-400',
+          stroke: '#F59E0B',
+          bg: 'bg-amber-500',
+          pill: 'bg-amber-50 text-amber-700 dark:bg-amber-950/80 dark:text-amber-300',
+        };
+      } else {
+        return {
+          text: 'text-rose-600 dark:text-rose-400',
+          stroke: '#F43F5E',
+          bg: 'bg-rose-500',
+          pill: 'bg-rose-50 text-rose-700 dark:bg-rose-950/80 dark:text-rose-300',
+        };
+      }
+    }
+
+    function renderRingSVG(pct, strokeColor, size = 68, strokeWidth = 6.5) {
+      const radius = (size - strokeWidth) / 2;
+      const circumference = 2 * Math.PI * radius;
+      const clamped = Math.max(0, Math.min(100, pct));
+      const offset = circumference - (clamped / 100) * circumference;
+
+      return `
+        <div class="relative inline-flex items-center justify-center shrink-0" style="width:${size}px;height:${size}px;">
+          <svg width="${size}" height="${size}" class="overflow-visible">
+            <circle cx="${size / 2}" cy="${size / 2}" r="${radius}"
+              stroke="currentColor" stroke-width="${strokeWidth}" fill="transparent"
+              class="text-zinc-100 dark:text-zinc-800" />
+            <circle cx="${size / 2}" cy="${size / 2}" r="${radius}"
+              stroke="${strokeColor}" stroke-width="${strokeWidth}" fill="transparent"
+              stroke-dasharray="${circumference}" stroke-dashoffset="${offset}"
+              stroke-linecap="round" class="ring-progress" />
+          </svg>
+          <span class="absolute text-[13px] font-black tracking-tight text-zinc-900 dark:text-white">
+            ${pct.toFixed(0)}%
+          </span>
+        </div>
+      `;
+    }
+
+    function renderTodayView(analytics) {
+      const iso = appState.selectedDate;
+      const dayInfo = CALENDAR_MAP[iso];
+      const dateObj = parseISO(iso);
+      const weekdayShort = dateObj.toLocaleDateString('en-US', { weekday: 'short' });
+      const datePretty = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+      document.getElementById('datePicker').value = iso;
+      document.getElementById('formattedDateHeading').textContent = `${weekdayShort}, ${datePretty}`;
+
+      // Hero Ring Summary Card
+      const ov = analytics.overall;
+      const ovStyle = getStatusStyle(ov.pct);
+      const coursesBelow80 = Object.values(analytics.byCourse).filter(c => c.conducted > 0 && c.pct < 80).length;
+
+      document.getElementById('todaySummaryCard').innerHTML = `
+        <div class="flex items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Overall Standing</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${ovStyle.pill}">
+                ${ov.pct >= 80 ? 'On Track' : `Need ${ov.neededToRecover}h`}
+              </span>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <span class="text-3xl font-black tracking-tight ${ovStyle.text}">${ov.pct.toFixed(1)}%</span>
+              <span class="text-xs font-semibold text-zinc-400">${ov.attended} / ${ov.conducted} hrs</span>
+            </div>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 font-medium">
+              ${coursesBelow80 === 0
+                ? 'All 7 subjects safely above 80% threshold'
+                : `${coursesBelow80} subject${coursesBelow80 > 1 ? 's' : ''} currently below 80%`}
+            </p>
+          </div>
+
+          ${renderRingSVG(ov.pct, ovStyle.stroke, 72, 7)}
+        </div>
+      `;
+
+      // Day Badges & Mark All Button State
+      const badgesEl = document.getElementById('dayMetaBadges');
+      const markAllBtn = document.getElementById('markAllBtn');
+
+      if (!dayInfo || !dayInfo.isWorking) {
+        markAllBtn.classList.add('opacity-35', 'pointer-events-none');
+        badgesEl.innerHTML = `
+          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400">
+            Non-Instruction Day
+          </span>
+        `;
+
+        document.getElementById('dailyClassesContainer').innerHTML = `
+          <div class="rounded-[26px] bg-white dark:bg-ios-cardDark p-8 text-center shadow-soft border border-zinc-200/70 dark:border-zinc-800/80 space-y-2.5">
+            <div class="w-12 h-12 rounded-2xl bg-zinc-100 dark:bg-ios-elevatedDark text-2xl flex items-center justify-center mx-auto">
+              ${dayInfo?.isExamStart ? '📝' : '✨'}
+            </div>
+            <h3 class="text-base font-extrabold text-zinc-900 dark:text-white">${dayInfo ? dayInfo.reason : 'Outside Semester'}</h3>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 max-w-xs mx-auto leading-relaxed">
+              ${dayInfo?.isExamStart
+                ? "End Semester Examinations begin today following Monday's Timetable."
+                : 'No regular lectures scheduled on this date.'}
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      markAllBtn.classList.remove('opacity-35', 'pointer-events-none');
+      const tt = WEEKLY_TIMETABLE[dayInfo.ttDay];
+
+      badgesEl.innerHTML = `
+        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/80 dark:text-indigo-300">
+          CD ${dayInfo.cd} of 90
+        </span>
+        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${dayInfo.isSatSwap ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/80 dark:text-amber-300' : 'bg-zinc-100 text-zinc-600 dark:bg-ios-elevatedDark dark:text-zinc-300'}">
+          ${dayInfo.isSatSwap ? '⚡ ' + dayInfo.swapLabel : tt.dayName}
+        </span>
+      `;
+
+      // Render Sleek Class Cards
+      const dayRec = appState.records[iso] || {};
+      let html = '';
+
+      if (dayInfo.note) {
+        html += `
+          <div class="rounded-2xl bg-amber-50/90 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/40 px-4 py-2.5 flex items-center gap-2.5 text-xs text-amber-900 dark:text-amber-200">
+            <span class="text-sm">📌</span>
+            <span class="font-semibold">${dayInfo.note}</span>
+          </div>
+        `;
+      }
+
+      for (const block of tt.blocks) {
+        const course = COURSES[block.courseCode];
+        const cStat = analytics.byCourse[block.courseCode];
+        const cStyle = getStatusStyle(cStat.pct);
+        const hrsCount = block.slots.length;
+
+        const allAtt = block.slots.every(s => dayRec[`${block.id}_${s.slotId}`] === 'attended');
+        const allAbs = block.slots.every(s => dayRec[`${block.id}_${s.slotId}`] === 'absent');
+        const allCan = block.slots.every(s => dayRec[`${block.id}_${s.slotId}`] === 'cancelled');
+
+        html += `
+          <div class="rounded-[24px] bg-white dark:bg-ios-cardDark p-4 shadow-soft border border-zinc-200/70 dark:border-zinc-800/80 space-y-3.5 relative overflow-hidden">
+            <!-- Left Colored Accent Strip -->
+            <div class="absolute left-0 top-4 bottom-4 w-1 rounded-r-full ${course.dotColor}"></div>
+
+            <div class="flex items-start justify-between gap-3 pl-2">
+              <div class="space-y-0.5">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold tracking-wide ${course.badgeBg}">${course.code}</span>
+                  <span class="text-[11px] font-semibold text-zinc-400">${block.timeRange} • ${hrsCount}h</span>
+                </div>
+                <h3 class="text-[15px] font-extrabold text-zinc-900 dark:text-white leading-snug pt-0.5">${course.name}</h3>
+                <p class="text-[11px] font-medium text-zinc-400">${course.faculty}</p>
+              </div>
+
+              <div class="text-right shrink-0">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold ${cStyle.pill}">${cStat.pct.toFixed(0)}%</span>
+                <p class="text-[10px] font-semibold text-zinc-400 mt-1">${cStat.attended}/${cStat.conducted}h</p>
+              </div>
+            </div>
+
+            <!-- iOS Segmented Control for Whole Block -->
+            <div class="pl-2">
+              <div class="p-1 rounded-2xl bg-zinc-100/90 dark:bg-ios-elevatedDark grid grid-cols-3 gap-1">
+                <button onclick="setBlockStatus('${iso}', '${block.id}', 'attended')"
+                  class="py-2 px-2 rounded-xl text-xs font-bold transition-all active:scale-95 ${
+                    allAtt
+                      ? 'bg-emerald-500 text-white shadow-sm'
+                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+                  }">
+                  Attended
+                </button>
+                <button onclick="setBlockStatus('${iso}', '${block.id}', 'absent')"
+                  class="py-2 px-2 rounded-xl text-xs font-bold transition-all active:scale-95 ${
+                    allAbs
+                      ? 'bg-rose-500 text-white shadow-sm'
+                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+                  }">
+                  Absent
+                </button>
+                <button onclick="setBlockStatus('${iso}', '${block.id}', 'cancelled')"
+                  class="py-2 px-2 rounded-xl text-xs font-bold transition-all active:scale-95 ${
+                    allCan
+                      ? 'bg-zinc-700 text-white dark:bg-zinc-600 shadow-sm'
+                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+                  }">
+                  Cancelled
+                </button>
+              </div>
+            </div>
+
+            <!-- Collapsible / Clean Hourly Breakdown -->
+            ${hrsCount > 1 ? `
+              <details class="pl-2 group">
+                <summary class="list-none flex items-center justify-between text-[11px] font-semibold text-zinc-400 cursor-pointer py-1 hover:text-zinc-600 dark:hover:text-zinc-300">
+                  <span>Individual Hours (${hrsCount} slots)</span>
+                  <span class="group-open:rotate-180 transition-transform">▾</span>
+                </summary>
+                <div class="pt-2 space-y-1.5 border-t border-zinc-100 dark:border-zinc-800/80 mt-1">
+                  ${block.slots.map(s => {
+                    const key = `${block.id}_${s.slotId}`;
+                    const st = dayRec[key] || null;
+                    return `
+                      <div class="flex items-center justify-between text-xs py-1">
+                        <span class="text-zinc-500 dark:text-zinc-400 font-medium text-[11px]">${s.label}</span>
+                        <div class="flex items-center gap-1 bg-zinc-100 dark:bg-ios-elevatedDark p-0.5 rounded-lg">
+                          <button onclick="setSlotStatus('${iso}', '${key}', 'attended')"
+                            class="w-7 h-6 rounded-md font-extrabold text-[10px] transition ${st === 'attended' ? 'bg-emerald-500 text-white shadow-xs' : 'text-zinc-400'}">P</button>
+                          <button onclick="setSlotStatus('${iso}', '${key}', 'absent')"
+                            class="w-7 h-6 rounded-md font-extrabold text-[10px] transition ${st === 'absent' ? 'bg-rose-500 text-white shadow-xs' : 'text-zinc-400'}">A</button>
+                          <button onclick="setSlotStatus('${iso}', '${key}', 'cancelled')"
+                            class="w-7 h-6 rounded-md font-extrabold text-[10px] transition ${st === 'cancelled' ? 'bg-zinc-600 text-white shadow-xs' : 'text-zinc-400'}">C</button>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </details>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      html += `
+        <p class="text-center text-[11px] text-zinc-400 pt-1">
+          Non-credit: ${tt.nonCreditNote}
+        </p>
+      `;
+
+      document.getElementById('dailyClassesContainer').innerHTML = html;
+    }
+
+    function renderCoursesView(analytics) {
+      const ov = analytics.overall;
+
+      document.getElementById('overallCourseBanner').innerHTML = `
+        <div class="flex items-center justify-between gap-4">
+          <div class="space-y-1">
+            <span class="text-[10px] font-extrabold uppercase tracking-widest text-indigo-300">Semester Aggregate</span>
+            <div class="flex items-baseline gap-2">
+              <h2 class="text-3xl font-black tracking-tight text-white">${ov.pct.toFixed(1)}%</h2>
+              <span class="text-xs font-medium text-zinc-400">${ov.attended}/${ov.conducted} hrs</span>
+            </div>
+            <p class="text-[11px] text-zinc-400">
+              ${ov.remainingHours} hours remaining in semester
+            </p>
+          </div>
+          <div class="px-3.5 py-2.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10 text-center">
+            <span class="block text-[9px] font-bold uppercase tracking-wider text-zinc-300">Target</span>
+            <span class="text-lg font-black text-emerald-400">80%</span>
+          </div>
+        </div>
+      `;
+
+      let cardsHtml = '';
+      for (const code of Object.keys(COURSES)) {
+        const course = COURSES[code];
+        const s = analytics.byCourse[code];
+        const st = getStatusStyle(s.pct);
+
+        cardsHtml += `
+          <div class="rounded-[24px] bg-white dark:bg-ios-cardDark p-4 shadow-soft border border-zinc-200/70 dark:border-zinc-800/80 space-y-3.5">
+            <div class="flex items-center justify-between gap-3">
+              <div class="space-y-0.5 min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${course.badgeBg}">${course.code}</span>
+                  <span class="text-[11px] text-zinc-400 truncate">${course.faculty}</span>
+                </div>
+                <h3 class="text-[15px] font-extrabold text-zinc-900 dark:text-white truncate pt-0.5">${course.name}</h3>
+                <p class="text-[11px] font-semibold text-zinc-400">${s.attended} attended of ${s.conducted} conducted hrs</p>
+              </div>
+
+              ${renderRingSVG(s.pct, st.stroke, 58, 5.5)}
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 pt-1 text-center">
+              <div class="p-2.5 rounded-2xl bg-zinc-50 dark:bg-ios-elevatedDark">
+                <p class="text-[9px] font-bold text-zinc-400 uppercase tracking-wider">Buffer Now</p>
+                <p class="text-xs font-extrabold mt-0.5 ${s.currentSafeBunks > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-700 dark:text-zinc-200'}">
+                  ${s.currentSafeBunks} hr${s.currentSafeBunks === 1 ? '' : 's'}
+                </p>
+              </div>
+
+              <div class="p-2.5 rounded-2xl bg-zinc-50 dark:bg-ios-elevatedDark">
+                <p class="text-[9px] font-bold text-zinc-400 uppercase tracking-wider">Sem Bunks</p>
+                <p class="text-xs font-extrabold mt-0.5 text-indigo-600 dark:text-indigo-400">
+                  ${s.semesterSafeBunksLeft} hr${s.semesterSafeBunksLeft === 1 ? '' : 's'}
+                </p>
+              </div>
+
+              <div class="p-2.5 rounded-2xl bg-zinc-50 dark:bg-ios-elevatedDark">
+                <p class="text-[9px] font-bold text-zinc-400 uppercase tracking-wider">
+                  ${s.neededToRecover > 0 ? 'Need' : 'Total'}
+                </p>
+                <p class="text-xs font-extrabold mt-0.5 ${s.neededToRecover > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-zinc-700 dark:text-zinc-200'}">
+                  ${s.neededToRecover > 0 ? `+${s.neededToRecover} hrs` : `${s.totalSemesterHours} hrs`}
+                </p>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById('coursesListContainer').innerHTML = cardsHtml;
+    }
+
+    const MONTHS_META = [
+      { key: '2026-11', label: 'Nov 26', year: 2026, month: 10 },
+      { key: '2026-12', label: 'Dec 26', year: 2026, month: 11 },
+      { key: '2027-01', label: 'Jan 27', year: 2027, month: 0 },
+      { key: '2027-02', label: 'Feb 27', year: 2027, month: 1 },
+      { key: '2027-03', label: 'Mar 27', year: 2027, month: 2 },
+      { key: '2027-04', label: 'Apr 27', year: 2027, month: 3 }
+    ];
+
+    function selectCalendarMonth(monthKey) {
+      appState.calMonth = monthKey;
+      renderCalendarView();
+    }
+
+    function jumpToDateFromCalendar(iso) {
+      appState.selectedDate = iso;
+      switchTab('today');
+    }
+
+    function renderCalendarView() {
+      document.getElementById('monthPills').innerHTML = MONTHS_META.map(m => {
+        const active = m.key === appState.calMonth;
+        return `
+          <button onclick="selectCalendarMonth('${m.key}')"
+            class="px-4 py-2 rounded-full text-xs font-bold shrink-0 transition active:scale-95 ${
+              active
+                ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-sm'
+                : 'bg-white dark:bg-ios-cardDark text-zinc-600 dark:text-zinc-300 border border-zinc-200/70 dark:border-zinc-800'
+            }">
+            ${m.label}
+          </button>
+        `;
+      }).join('');
+
+      const meta = MONTHS_META.find(m => m.key === appState.calMonth) || MONTHS_META[1];
+      const firstDay = new Date(meta.year, meta.month, 1);
+      const lastDay = new Date(meta.year, meta.month + 1, 0);
+      const monthName = firstDay.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      document.getElementById('calMonthTitle').textContent = monthName;
+
+      const startOffset = (firstDay.getDay() + 6) % 7;
+      let gridHtml = '';
+      for (let i = 0; i < startOffset; i++) {
+        gridHtml += `<div class="h-12"></div>`;
+      }
+
+      let workingCount = 0;
+      const eventsList = [];
+
+      for (let d = 1; d <= lastDay.getDate(); d++) {
+        const dateObj = new Date(meta.year, meta.month, d);
+        const iso = toISO(dateObj);
+        const info = CALENDAR_MAP[iso];
+        const isSelected = iso === appState.selectedDate;
+        const isToday = iso === DEFAULT_TODAY_ISO;
+
+        if (!info) {
+          gridHtml += `
+            <div class="h-12 rounded-2xl flex flex-col items-center justify-center text-xs text-zinc-300 dark:text-zinc-700">
+              <span>${d}</span>
+            </div>
+          `;
+          continue;
+        }
+
+        if (info.isWorking) workingCount++;
+        if (info.note || (!info.isWorking && !info.reason.includes('Sunday') && !info.reason.includes('Saturday'))) {
+          eventsList.push({
+            dateStr: dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', weekday: 'short' }),
+            text: info.note || info.reason,
+            isHoliday: !info.isWorking
+          });
+        }
+        if (info.isSatSwap) {
+          eventsList.push({
+            dateStr: dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', weekday: 'short' }),
+            text: `Working Saturday → ${info.swapLabel}`,
+            isSwap: true
+          });
+        }
+
+        let dotHtml = '';
+        if (info.isWorking) {
+          const rec = appState.records[iso] || {};
+          const statuses = Object.values(rec);
+          if (statuses.includes('absent')) {
+            dotHtml = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>`;
+          } else if (statuses.includes('attended')) {
+            dotHtml = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>`;
+          } else if (info.isSatSwap) {
+            dotHtml = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>`;
+          } else if (info.isMidTerm) {
+            dotHtml = `<span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>`;
+          }
+        }
+
+        let cellBg = info.isWorking
+          ? 'bg-zinc-50 dark:bg-ios-elevatedDark text-zinc-800 dark:text-zinc-100'
+          : 'bg-rose-50/60 dark:bg-rose-950/20 text-rose-400 dark:text-rose-500';
+
+        if (info.isSatSwap) {
+          cellBg = 'bg-amber-50/90 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200';
+        }
+        if (isToday) {
+          cellBg += ' ring-2 ring-indigo-500';
+        } else if (isSelected) {
+          cellBg += ' ring-2 ring-zinc-400';
+        }
+
+        gridHtml += `
+          <button onclick="jumpToDateFromCalendar('${iso}')"
+            class="h-12 rounded-2xl flex flex-col items-center justify-center p-1 transition active:scale-90 ${cellBg}">
+            <span class="text-xs font-extrabold leading-none">${d}</span>
+            <span class="text-[8px] font-bold mt-0.5 leading-none opacity-65">
+              ${info.isWorking ? 'CD' + info.cd : (info.isExamStart ? 'EXAM' : 'OFF')}
+            </span>
+            <div class="h-1.5 mt-0.5 flex items-center justify-center">${dotHtml}</div>
+          </button>
+        `;
+      }
+
+      document.getElementById('calendarGrid').innerHTML = gridHtml;
+      document.getElementById('calMonthStats').textContent = `${workingCount} Working Days`;
+
+      const eventsCard = document.getElementById('monthEventsCard');
+      if (eventsList.length === 0) {
+        eventsCard.innerHTML = `<p class="text-xs text-zinc-400 text-center py-2">No special holidays or swaps this month.</p>`;
+      } else {
+        eventsCard.innerHTML = `
+          <h3 class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400">Key Dates & Substitutions</h3>
+          <div class="space-y-2 pt-1">
+            ${eventsList.map(ev => `
+              <div class="flex items-start justify-between gap-2 text-xs">
+                <span class="font-bold text-zinc-700 dark:text-zinc-200 shrink-0">${ev.dateStr}</span>
+                <span class="text-right ${ev.isHoliday ? 'text-rose-600 dark:text-rose-400 font-semibold' : ev.isSwap ? 'text-amber-700 dark:text-amber-300 font-semibold' : 'text-zinc-500 dark:text-zinc-400'}">
+                  ${ev.text}
+                </span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+    }
+
+    function renderPlannerView(analytics) {
+      const selectEl = document.getElementById('simCourseSelect');
+      const prevVal = selectEl.value;
+      selectEl.innerHTML = Object.values(COURSES).map(c =>
+        `<option value="${c.code}">${c.code} • ${c.short} (${analytics.byCourse[c.code].pct.toFixed(1)}%)</option>`
+      ).join('');
+      if (prevVal && COURSES[prevVal]) selectEl.value = prevVal;
+
+      updateSimulator(analytics);
+
+      document.getElementById('quotaBreakdownList').innerHTML = Object.values(COURSES).map(c => {
+        const s = analytics.byCourse[c.code];
+        const maxMiss = Math.floor(0.20 * s.totalSemesterHours);
+        const minReq = s.totalSemesterHours - maxMiss;
+        return `
+          <div class="py-3 flex items-center justify-between text-xs">
+            <div>
+              <p class="font-bold text-zinc-800 dark:text-zinc-100">${c.code} • ${c.short}</p>
+              <p class="text-[11px] text-zinc-400">Min ${minReq}/${s.totalSemesterHours} hrs • Max ${maxMiss} bunks</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full font-extrabold bg-zinc-100 dark:bg-ios-elevatedDark text-zinc-700 dark:text-zinc-200">
+              ${s.totalSemesterHours}h
+            </span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateSimulator(cachedAnalytics) {
+      const analytics = cachedAnalytics || computeStats();
+      const code = document.getElementById('simCourseSelect').value || '26DS611';
+      const missHrs = parseInt(document.getElementById('simMissRange').value, 10) || 0;
+      document.getElementById('simMissVal').textContent = `${missHrs} hr${missHrs === 1 ? '' : 's'}`;
+
+      const s = analytics.byCourse[code];
+      const newConducted = s.conducted + missHrs;
+      const newPctIfMissedNow = newConducted > 0 ? (s.attended / newConducted) * 100 : 100;
+
+      const remAfterMiss = Math.max(0, s.remainingScheduledHours - missHrs);
+      const endSemAttended = s.attended + remAfterMiss;
+      const endSemPct = s.totalSemesterHours > 0 ? (endSemAttended / s.totalSemesterHours) * 100 : 100;
+
+      const isSafeNow = newPctIfMissedNow >= 80;
+      const isSafeSem = endSemPct >= 80;
+
+      document.getElementById('simResultBox').innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-zinc-500 dark:text-zinc-400">Attendance after missing ${missHrs}h:</span>
+          <span class="font-black text-sm ${isSafeNow ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+            ${newPctIfMissedNow.toFixed(1)}%
+          </span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-zinc-500 dark:text-zinc-400">End-of-Sem Projection:</span>
+          <span class="font-black text-sm ${isSafeSem ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+            ${endSemPct.toFixed(1)}%
+          </span>
+        </div>
+        <p class="text-[11px] pt-1 font-semibold ${isSafeNow ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+          ${isSafeNow
+            ? '✓ Safe — stays at or above the 80% threshold.'
+            : '⚠ Caution — drops current attendance below 80%.'}
+        </p>
+      `;
+    }
+
+    function renderAll() {
+      const analytics = computeStats();
+      renderTodayView(analytics);
+      renderCoursesView(analytics);
+      renderCalendarView();
+      renderPlannerView(analytics);
+    }
+
+    /**
+     * ============================================================================
+     * 7. NAVIGATION, DATE CONTROLS, THEME, BACKUP & MODALS
+     * ============================================================================
+     */
+    function switchTab(tabName) {
+      appState.activeTab = tabName;
+      const tabs = ['today', 'courses', 'calendar', 'planner'];
+      const titles = {
+        today: 'Today',
+        courses: 'Courses',
+        calendar: 'Calendar',
+        planner: 'Planner'
+      };
+      document.getElementById('headerTitle').textContent = titles[tabName];
+
+      for (const t of tabs) {
+        const viewEl = document.getElementById(`view-${t}`);
+        const btnEl = document.getElementById(`tab-${t}`);
+        if (t === tabName) {
+          viewEl.classList.remove('hidden');
+          btnEl.classList.remove('text-zinc-400', 'dark:text-zinc-500');
+          btnEl.classList.add('text-indigo-600', 'dark:text-indigo-400', 'bg-indigo-50/80', 'dark:bg-indigo-950/60');
+        } else {
+          viewEl.classList.add('hidden');
+          btnEl.classList.add('text-zinc-400', 'dark:text-zinc-500');
+          btnEl.classList.remove('text-indigo-600', 'dark:text-indigo-400', 'bg-indigo-50/80', 'dark:bg-indigo-950/60');
+        }
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function shiftDate(deltaDays) {
+      const d = parseISO(appState.selectedDate);
+      d.setDate(d.getDate() + deltaDays);
+      const nextIso = toISO(d);
+      if (nextIso < SEM_START_ISO || nextIso > END_SEM_EXAM_ISO) {
+        showToast('Semester boundary reached');
+        return;
+      }
+      appState.selectedDate = nextIso;
+      appState.calMonth = nextIso.slice(0, 7);
+      renderAll();
+    }
+
+    function onDatePick(val) {
+      if (!val) return;
+      if (val < SEM_START_ISO) val = SEM_START_ISO;
+      if (val > END_SEM_EXAM_ISO) val = END_SEM_EXAM_ISO;
+      appState.selectedDate = val;
+      appState.calMonth = val.slice(0, 7);
+      renderAll();
+    }
+
+    function goToToday() {
+      appState.selectedDate = DEFAULT_TODAY_ISO;
+      appState.calMonth = DEFAULT_TODAY_ISO.slice(0, 7);
+      renderAll();
+      showToast('Tue, Dec 8, 2026 (CD 8)');
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2200);
+    }
+
+    function openInstallModal() {
+      const modal = document.getElementById('customModal');
+      document.getElementById('modalContent').innerHTML = `
+        <div class="space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white flex items-center justify-center font-black text-base shadow-md">
+            DS
+          </div>
+          <h3 class="text-lg font-extrabold">Add to iPhone Home Screen</h3>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+            Pin this app to your Home Screen for full-screen native offline access:
+          </p>
+          <ol class="text-xs text-zinc-600 dark:text-zinc-300 space-y-2 list-decimal pl-4">
+            <li>Open this URL in <strong>Safari</strong> on iPhone.</li>
+            <li>Tap the <strong>Share</strong> icon <span class="inline-block px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-bold">⎋</span> in the toolbar.</li>
+            <li>Tap <strong>Add to Home Screen</strong> and ensure <strong>Open as Web App</strong> is On.</li>
+          </ol>
+        </div>
+      `;
+      document.getElementById('modalActions').innerHTML = `
+        <button onclick="closeModal()" class="w-full py-3 rounded-2xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-bold">Done</button>
+      `;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function confirmResetModal() {
+      const modal = document.getElementById('customModal');
+      document.getElementById('modalContent').innerHTML = `
+        <div class="space-y-2">
+          <h3 class="text-lg font-extrabold text-rose-600">Reset Attendance Data?</h3>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+            This restores default attendance (Nov 30 – Dec 7 marked as Attended) and erases custom edits.
+          </p>
+        </div>
+      `;
+      document.getElementById('modalActions').innerHTML = `
+        <button onclick="closeModal()" class="px-4 py-2.5 rounded-2xl bg-zinc-100 dark:bg-zinc-800 text-xs font-bold">Cancel</button>
+        <button onclick="executeReset()" class="px-4 py-2.5 rounded-2xl bg-rose-600 text-white text-xs font-bold">Reset</button>
+      `;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function executeReset() {
+      appState.records = getDefaultSeededRecords();
+      saveState();
+      closeModal();
+      renderAll();
+      showToast('Attendance reset to default');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('customModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function exportJSON() {
+      const payload = {
+        app: 'MTech_DS_Sem2_Attendance_2026_27',
+        exportedAt: new Date().toISOString(),
+        records: appState.records
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `MTech-DS-Attendance-${appState.selectedDate}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('JSON Backup Downloaded');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && typeof parsed.records === 'object') {
+            appState.records = parsed.records;
+            saveState();
+            renderAll();
+            showToast('Backup Imported ✓');
+          } else {
+            showToast('Invalid JSON backup file');
+          }
+        } catch (err) {
+          showToast('Error reading JSON file');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function checkSafariBanner() {
+      const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+      const dismissed = localStorage.getItem('mtech_ds_banner_dismissed') === '1';
+      if (!isStandalone && !dismissed) {
+        document.getElementById('safariBanner').classList.remove('hidden');
+      }
+    }
+
+    function dismissSafariBanner() {
+      localStorage.setItem('mtech_ds_banner_dismissed', '1');
+      document.getElementById('safariBanner').classList.add('hidden');
+    }
+
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      loadState();
+      checkSafariBanner();
+      switchTab('today');
+      renderAll();
+    });
+  </script>
+</body>
+</html>
