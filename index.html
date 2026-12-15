@@ -1,1608 +1,38 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>M.Tech DS • Attendance 80%</title>
-
-  <!-- Apple iOS Home Screen PWA Meta Tags -->
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="DS Attendance" />
-  <meta name="theme-color" content="#F5F5F7" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#09090B" media="(prefers-color-scheme: dark)" />
-
-  <!-- Zero-Dependency Self-Contained CSS for Instant Offline/Low-Network Loading -->
-  <style>
-    :root {
-      --sat: env(safe-area-inset-top, 0px);
-      --sab: env(safe-area-inset-bottom, 0px);
-      --bg: #F5F5F7;
-      --bg-header: rgba(245, 245, 247, 0.86);
-      --card: #FFFFFF;
-      --elevated: #F1F2F6;
-      --border: rgba(228, 228, 231, 0.85);
-      --text: #111827;
-      --text-muted: #6B7280;
-      --text-faint: #9CA3AF;
-      --accent: #4F46E5;
-      --accent-soft: #EEF2FF;
-      --accent-text: #4338CA;
-      --emerald: #10B981;
-      --emerald-soft: #ECFDF5;
-      --emerald-text: #047857;
-      --amber: #F59E0B;
-      --amber-soft: #FFFBEB;
-      --amber-text: #B45309;
-      --rose: #F43F5E;
-      --rose-soft: #FFF1F2;
-      --rose-text: #BE123C;
-      --ring-track: #E5E7EB;
-      --shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.04), 0 1px 3px -1px rgba(0, 0, 0, 0.02);
-    }
-
-    html.dark {
-      --bg: #09090B;
-      --bg-header: rgba(9, 9, 11, 0.86);
-      --card: #141417;
-      --elevated: #1E1E24;
-      --border: rgba(39, 39, 42, 0.9);
-      --text: #F9FAFB;
-      --text-muted: #9CA3AF;
-      --text-faint: #6B7280;
-      --accent: #6366F1;
-      --accent-soft: rgba(49, 46, 129, 0.45);
-      --accent-text: #A5B4FC;
-      --emerald-soft: rgba(6, 78, 59, 0.45);
-      --emerald-text: #6EE7B7;
-      --amber-soft: rgba(120, 53, 15, 0.45);
-      --amber-text: #FCD34D;
-      --rose-soft: rgba(136, 19, 55, 0.45);
-      --rose-text: #FDA4AF;
-      --ring-track: #27272A;
-      --shadow: 0 6px 24px -4px rgba(0, 0, 0, 0.45);
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html, body {
-      background-color: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      overscroll-behavior-y: none;
-      -webkit-tap-highlight-color: transparent;
-      -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
-      max-width: 100vw;
-      user-select: none;
-      transition: background-color 0.25s ease, color 0.25s ease;
-    }
-
-    button, select, input {
-      font-family: inherit;
-      color: inherit;
-    }
-
-    button {
-      border: none;
-      background: none;
-      cursor: pointer;
-    }
-
-    .hidden { display: none !important; }
-
-    /* Header */
-    .app-header {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      background: var(--bg-header);
-      border-bottom: 1px solid var(--border);
-      padding: calc(var(--sat) + 12px) 20px 12px;
-    }
-
-    .header-inner {
-      max-width: 448px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .sub-kicker {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: var(--accent-text);
-    }
-
-    .pulse-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--accent);
-    }
-
-    .header-title {
-      font-size: 22px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      margin-top: 2px;
-    }
-
-    .icon-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: var(--card);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text-muted);
-      transition: transform 0.12s ease;
-    }
-    .icon-btn:active { transform: scale(0.92); }
-
-    /* Main Container */
-    .main-wrap {
-      max-width: 448px;
-      margin: 0 auto;
-      padding: 16px 16px calc(var(--sab) + 104px);
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .view-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      animation: fadeSlideUp 0.2s ease;
-    }
-
-    @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Cards */
-    .card {
-      background: var(--card);
-      border-radius: 24px;
-      padding: 18px;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-    }
-
-    .banner-card {
-      background: linear-gradient(135deg, #18181B 0%, #1E1B4B 100%);
-      color: #FFFFFF;
-      border-radius: 24px;
-      padding: 20px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
-    }
-
-    /* Safari Banner */
-    .safari-pill {
-      background: #18181B;
-      color: #FFFFFF;
-      border-radius: 20px;
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      border: 1px solid #27272A;
-    }
-
-    .ds-logo {
-      width: 36px;
-      height: 36px;
-      border-radius: 11px;
-      background: linear-gradient(135deg, #6366F1, #8B5CF6);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 12px;
-      color: #FFF;
-      flex-shrink: 0;
-    }
-
-    /* Badges & Typography */
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.02em;
-    }
-
-    .pill-emerald { background: var(--emerald-soft); color: var(--emerald-text); }
-    .pill-amber { background: var(--amber-soft); color: var(--amber-text); }
-    .pill-rose { background: var(--rose-soft); color: var(--rose-text); }
-    .pill-indigo { background: var(--accent-soft); color: var(--accent-text); }
-    .pill-neutral { background: var(--elevated); color: var(--text-muted); }
-
-    .text-emerald { color: var(--emerald-text); }
-    .text-amber { color: var(--amber-text); }
-    .text-rose { color: var(--rose-text); }
-    .text-indigo { color: var(--accent-text); }
-
-    /* Ring SVG */
-    .ring-wrap {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .ring-progress {
-      transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-      transform: rotate(-90deg);
-      transform-origin: 50% 50%;
-    }
-    .ring-label {
-      position: absolute;
-      font-size: 13px;
-      font-weight: 900;
-      letter-spacing: -0.02em;
-    }
-
-    /* Date Controls */
-    .date-nav-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .nav-circle {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: var(--elevated);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text);
-      transition: transform 0.12s ease;
-    }
-    .nav-circle:active { transform: scale(0.9); }
-
-    .date-picker-trigger {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .date-picker-trigger input[type="date"] {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      width: 100%;
-      height: 100%;
-      cursor: pointer;
-    }
-
-    .date-actions-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-top: 12px;
-      margin-top: 12px;
-      border-top: 1px solid var(--border);
-    }
-
-    .btn-pill-secondary {
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      background: var(--elevated);
-      color: var(--text);
-    }
-    .btn-pill-secondary:active { transform: scale(0.95); }
-
-    .btn-pill-primary {
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 800;
-      background: var(--text);
-      color: var(--bg);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .btn-pill-primary:active { transform: scale(0.95); }
-    .btn-disabled { opacity: 0.35; pointer-events: none; }
-
-    /* Class Card & Segmented Controls */
-    .class-card {
-      position: relative;
-      overflow: hidden;
-      padding-left: 20px;
-    }
-    .accent-strip {
-      position: absolute;
-      left: 0;
-      top: 16px;
-      bottom: 16px;
-      width: 4px;
-      border-radius: 0 4px 4px 0;
-    }
-
-    /* Dedicated Separate CIR Section */
-    .cir-section-wrap {
-      border-radius: 26px;
-      padding: 14px;
-      background: linear-gradient(145deg, rgba(236, 72, 153, 0.08), rgba(244, 63, 94, 0.04));
-      border: 1.5px solid rgba(236, 72, 153, 0.25);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .cir-slot-card {
-      background: var(--card);
-      border-radius: 18px;
-      padding: 13px 14px;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-    }
-    .cir-mini-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
-      padding: 3px;
-      border-radius: 11px;
-      background: var(--elevated);
-      margin-top: 10px;
-    }
-    .cir-mini-btn {
-      padding: 6px 4px;
-      border-radius: 8px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-muted);
-      transition: all 0.15s ease;
-    }
-    .cir-mini-btn:active { transform: scale(0.96); }
-
-    .segmented-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
-      padding: 4px;
-      border-radius: 14px;
-      background: var(--elevated);
-      margin-top: 14px;
-    }
-
-    .seg-btn {
-      padding: 8px 6px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-muted);
-      transition: all 0.15s ease;
-    }
-    .seg-btn:active { transform: scale(0.96); }
-    .seg-att { background: #10B981; color: #FFFFFF !important; box-shadow: 0 2px 6px rgba(16, 185, 129, 0.3); }
-    .seg-abs { background: #F43F5E; color: #FFFFFF !important; box-shadow: 0 2px 6px rgba(244, 63, 94, 0.3); }
-    .seg-can { background: #52525B; color: #FFFFFF !important; box-shadow: 0 2px 6px rgba(82, 82, 91, 0.3); }
-
-    /* Hourly Slot Details */
-    details.slot-details {
-      margin-top: 10px;
-    }
-    details.slot-details summary {
-      list-style: none;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-faint);
-      cursor: pointer;
-      padding: 4px 0;
-    }
-    details.slot-details summary::-webkit-details-marker { display: none; }
-
-    .mini-seg {
-      display: inline-flex;
-      gap: 3px;
-      padding: 2px;
-      border-radius: 8px;
-      background: var(--elevated);
-    }
-    .mini-btn {
-      width: 28px;
-      height: 24px;
-      border-radius: 6px;
-      font-size: 10px;
-      font-weight: 800;
-      color: var(--text-faint);
-    }
-
-    /* Course Grid Metrics */
-    .metrics-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 14px;
-    }
-    .metric-box {
-      background: var(--elevated);
-      border-radius: 16px;
-      padding: 10px 8px;
-      text-align: center;
-    }
-
-    /* Calendar */
-    .month-scroller {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-      scrollbar-width: none;
-    }
-    .month-scroller::-webkit-scrollbar { display: none; }
-
-    .month-pill {
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      flex-shrink: 0;
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-    }
-    .month-pill.active {
-      background: var(--text);
-      color: var(--bg);
-      border-color: var(--text);
-    }
-
-    .cal-weekdays, .cal-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
-    }
-    .cal-weekdays {
-      text-align: center;
-      font-size: 10px;
-      font-weight: 800;
-      color: var(--text-faint);
-      text-transform: uppercase;
-      margin-bottom: 8px;
-    }
-    .cal-cell {
-      height: 48px;
-      border-radius: 14px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: var(--elevated);
-      color: var(--text);
-      transition: transform 0.1s ease;
-    }
-    .cal-cell:active { transform: scale(0.92); }
-    .cal-off { background: var(--rose-soft); color: var(--rose-text); opacity: 0.75; }
-    .cal-swap { background: var(--amber-soft); color: var(--amber-text); }
-    .cal-today { box-shadow: inset 0 0 0 2px var(--accent); }
-    .cal-selected { box-shadow: inset 0 0 0 2px var(--text); }
-
-    /* Planner Controls */
-    .form-select {
-      width: 100%;
-      padding: 13px 14px;
-      border-radius: 16px;
-      background: var(--elevated);
-      border: 1px solid var(--border);
-      font-size: 12px;
-      font-weight: 700;
-      outline: none;
-    }
-    input[type="range"] {
-      -webkit-appearance: none;
-      width: 100%;
-      background: transparent;
-      margin: 8px 0;
-    }
-    input[type="range"]::-webkit-slider-runnable-track {
-      height: 6px;
-      border-radius: 999px;
-      background: var(--ring-track);
-    }
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      height: 22px;
-      width: 22px;
-      border-radius: 50%;
-      background: var(--accent);
-      border: 3px solid #FFF;
-      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.45);
-      margin-top: -8px;
-    }
-
-    /* Floating Glass Tab Bar */
-    .bottom-dock {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 30;
-      padding: 0 16px calc(var(--sab) + 12px);
-      pointer-events: none;
-    }
-    .dock-pill {
-      max-width: 384px;
-      margin: 0 auto;
-      pointer-events: auto;
-      border-radius: 999px;
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      background: var(--bg-header);
-      border: 1px solid var(--border);
-      box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.15);
-      padding: 6px 8px;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-    }
-    .tab-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 6px 0;
-      border-radius: 999px;
-      color: var(--text-faint);
-      gap: 2px;
-      transition: all 0.15s ease;
-    }
-    .tab-btn.active {
-      color: var(--accent-text);
-      background: var(--accent-soft);
-    }
-    .tab-btn span {
-      font-size: 10px;
-      font-weight: 800;
-    }
-
-    /* Modal & Toast */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(0, 0, 0, 0.55);
-      backdrop-filter: blur(6px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal-box {
-      width: 100%;
-      max-width: 380px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 26px;
-      padding: 22px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
-    }
-    .toast-pill {
-      position: fixed;
-      top: 76px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 50;
-      padding: 8px 16px;
-      border-radius: 999px;
-      background: var(--text);
-      color: var(--bg);
-      font-size: 12px;
-      font-weight: 800;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-    }
-  </style>
-</head>
-<body>
-
-  <!-- Top Translucent Header -->
-  <header class="app-header">
-    <div class="header-inner">
-      <div>
-        <div class="sub-kicker">
-          <span class="pulse-dot"></span>
-          <span>II SEM • M.Tech DS</span>
-          <span style="opacity:0.4">•</span>
-          <span style="color:var(--text-muted)">D-105</span>
-        </div>
-        <h1 id="headerTitle" class="header-title">Today</h1>
-      </div>
-
-      <div style="display:flex;align-items:center;gap:8px;">
-        <button onclick="openInstallModal()" aria-label="Install App" class="icon-btn">
-          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-          </svg>
-        </button>
-
-        <button onclick="toggleTheme()" aria-label="Toggle Theme" class="icon-btn">
-          <svg id="iconSun" class="hidden" width="16" height="16" fill="none" stroke="#FBBF24" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-          </svg>
-          <svg id="iconMoon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-          </svg>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Content Container -->
-  <main class="main-wrap">
-
-    <!-- Sleek Install Prompt Pill -->
-    <div id="safariBanner" class="safari-pill hidden">
-      <div style="display:flex;align-items:center;gap:12px;">
-        <div class="ds-logo">DS</div>
-        <div style="font-size:12px;line-height:1.35;">
-          <p style="font-weight:800;color:#FFF;">Add to iPhone Home Screen</p>
-          <p style="color:#A1A1AA;font-size:11px;">Tap <strong>Share</strong> → <strong>Add to Home Screen</strong></p>
-        </div>
-      </div>
-      <button onclick="dismissSafariBanner()" style="width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,0.12);color:#D4D4D8;font-size:12px;">✕</button>
-    </div>
-
-    <!-- ==================== TAB 1: TODAY / DAILY VIEW ==================== -->
-    <section id="view-today" class="view-stack">
-      <div id="todaySummaryCard" class="card"></div>
-
-      <div class="card" style="padding:14px 16px;">
-        <div class="date-nav-row">
-          <button onclick="shiftDate(-1)" class="nav-circle" aria-label="Previous Day">
-            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-            </svg>
-          </button>
-
-          <div style="flex:1;text-align:center;">
-            <div class="date-picker-trigger">
-              <span id="formattedDateHeading" style="font-size:16px;font-weight:800;letter-spacing:-0.01em;pointer-events:none;">
-                Tue, Dec 8, 2026
-              </span>
-              <input type="date" id="datePicker" min="2026-11-30" max="2027-04-17" onchange="onDatePick(this.value)" aria-label="Choose Date" />
-            </div>
-            <div id="dayMetaBadges" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin-top:5px;"></div>
-          </div>
-
-          <button onclick="shiftDate(1)" class="nav-circle" aria-label="Next Day">
-            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
-        </div>
-
-        <div class="date-actions-row">
-          <button onclick="goToToday()" class="btn-pill-secondary">Today (Dec 8)</button>
-          <button id="markAllBtn" onclick="markAllDayAttended()" class="btn-pill-primary">
-            <svg width="14" height="14" fill="none" stroke="#10B981" stroke-width="3" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-            </svg>
-            Mark All Attended
-          </button>
-        </div>
-      </div>
-
-      <div id="dailyClassesContainer" class="view-stack"></div>
-    </section>
-
-    <!-- ==================== TAB 2: COURSES & 80% ANALYTICS ==================== -->
-    <section id="view-courses" class="view-stack hidden">
-      <div id="overallCourseBanner" class="banner-card"></div>
-      <div id="coursesListContainer" class="view-stack"></div>
-    </section>
-
-    <!-- ==================== TAB 3: ACADEMIC CALENDAR ==================== -->
-    <section id="view-calendar" class="view-stack hidden">
-      <div class="month-scroller" id="monthPills"></div>
-
-      <div class="card">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
-          <h2 id="calMonthTitle" style="font-size:17px;font-weight:800;">December 2026</h2>
-          <span id="calMonthStats" class="pill pill-indigo"></span>
-        </div>
-
-        <div class="cal-weekdays">
-          <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
-        </div>
-
-        <div id="calendarGrid" class="cal-grid"></div>
-
-        <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px;font-weight:600;color:var(--text-muted);">
-          <div style="display:flex;align-items:center;gap:6px;"><span style="width:7px;height:7px;border-radius:50%;background:#10B981;"></span> All Attended</div>
-          <div style="display:flex;align-items:center;gap:6px;"><span style="width:7px;height:7px;border-radius:50%;background:#F43F5E;"></span> Has Absence</div>
-          <div style="display:flex;align-items:center;gap:6px;"><span style="width:7px;height:7px;border-radius:50%;background:#F59E0B;"></span> Working Sat Swap</div>
-          <div style="display:flex;align-items:center;gap:6px;"><span style="width:7px;height:7px;border-radius:50%;background:#6366F1;"></span> Mid-Term Exams</div>
-        </div>
-      </div>
-
-      <div id="monthEventsCard" class="card"></div>
-    </section>
-
-    <!-- ==================== TAB 4: BUNK PLANNER & DATA BACKUP ==================== -->
-    <section id="view-planner" class="view-stack hidden">
-      <div class="card" style="display:flex;flex-direction:column;gap:14px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;">
-          <div>
-            <h2 style="font-size:16px;font-weight:800;">What-If Bunk Simulator</h2>
-            <p style="font-size:12px;color:var(--text-muted);">Simulate missing upcoming hours</p>
-          </div>
-          <span class="pill pill-indigo">80% Rule</span>
-        </div>
-
-        <div>
-          <label style="display:block;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-faint);margin-bottom:6px;">Course</label>
-          <select id="simCourseSelect" onchange="updateSimulator()" class="form-select"></select>
-        </div>
-
-        <div>
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;margin-bottom:4px;">
-            <span style="color:var(--text-muted);">Future Hours to Miss</span>
-            <span id="simMissVal" class="pill pill-indigo">0 hrs</span>
-          </div>
-          <input type="range" id="simMissRange" min="0" max="25" value="0" oninput="updateSimulator()" />
-        </div>
-
-        <div id="simResultBox" style="padding:14px;border-radius:16px;background:var(--elevated);font-size:12px;display:flex;flex-direction:column;gap:8px;"></div>
-      </div>
-
-      <div class="card" style="display:flex;flex-direction:column;gap:10px;">
-        <div>
-          <h3 style="font-size:16px;font-weight:800;">Semester Quota (CD 1 – CD 90)</h3>
-          <p style="font-size:12px;color:var(--text-muted);">Total hours across 90 working days including Saturday swaps</p>
-        </div>
-        <div id="quotaBreakdownList"></div>
-      </div>
-
-      <div class="card" style="display:flex;flex-direction:column;gap:14px;">
-        <div>
-          <h3 style="font-size:16px;font-weight:800;">Backup & Sync</h3>
-          <p style="font-size:12px;color:var(--text-muted);">Stored offline on your iPhone. Export JSON to safeguard records.</p>
-        </div>
-
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-          <button onclick="exportJSON()" style="padding:12px;border-radius:16px;background:var(--text);color:var(--bg);font-size:12px;font-weight:800;">
-            Export JSON
-          </button>
-          <label style="padding:12px;border-radius:16px;background:var(--elevated);text-align:center;font-size:12px;font-weight:800;cursor:pointer;">
-            Import JSON
-            <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
-          </label>
-        </div>
-
-        <div style="padding-top:12px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
-          <span style="font-size:11px;color:var(--text-muted);">Restore Nov 30 – Dec 7 defaults</span>
-          <button onclick="confirmResetModal()" class="pill pill-rose" style="padding:6px 12px;font-size:11px;">
-            Reset Data
-          </button>
-        </div>
-      </div>
-
-      <div style="text-align:center;font-size:11px;color:var(--text-faint);padding-bottom:16px;line-height:1.5;">
-        <p style="font-weight:700;color:var(--text-muted);">Advisor: Dr. Mithun Kumar Kar</p>
-        <p>Academic Block 4 • Room D-105 • AY 2026–2027</p>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Floating Glass iOS Bottom Tab Bar -->
-  <nav class="bottom-dock">
-    <div class="dock-pill">
-      <button onclick="switchTab('today')" id="tab-today" class="tab-btn active">
-        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-        </svg>
-        <span>Today</span>
-      </button>
-
-      <button onclick="switchTab('courses')" id="tab-courses" class="tab-btn">
-        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
-          <path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
-        </svg>
-        <span>Courses</span>
-      </button>
-
-      <button onclick="switchTab('calendar')" id="tab-calendar" class="tab-btn">
-        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-        </svg>
-        <span>Calendar</span>
-      </button>
-
-      <button onclick="switchTab('planner')" id="tab-planner" class="tab-btn">
-        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-        </svg>
-        <span>Planner</span>
-      </button>
-    </div>
-  </nav>
-
-  <!-- Custom iOS-style Modal -->
-  <div id="customModal" class="modal-backdrop hidden">
-    <div class="modal-box">
-      <div id="modalContent"></div>
-      <div id="modalActions" style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;"></div>
-    </div>
-  </div>
-
-  <!-- Sleek Floating Toast -->
-  <div id="toast" class="toast-pill hidden"></div>
-
-  <script>
-    /**
-     * ============================================================================
-     * 0. OFFLINE SERVICE WORKER REGISTRATION (ZERO-NETWORK RESILIENCE)
-     * ============================================================================
-     */
-    (function registerOfflineCache() {
-      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-        const swCode = `
-          const CACHE_NAME = 'ds-attendance-v2';
-          self.addEventListener('install', e => {
-            self.skipWaiting();
-            e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(['./'])));
-          });
-          self.addEventListener('activate', e => {
-            e.waitUntil(self.clients.claim());
-          });
-          self.addEventListener('fetch', e => {
-            e.respondWith(
-              caches.match(e.request).then(cached => cached || fetch(e.request).then(res => {
-                const clone = res.clone();
-                caches.open(CACHE_NAME).then(c => c.put(e.request, clone));
-                return res;
-              }).catch(() => caches.match('./')))
-            );
-          });
-        `;
-        const blob = new Blob([swCode], { type: 'application/javascript' });
-        const swUrl = URL.createObjectURL(blob);
-        navigator.serviceWorker.register(swUrl).catch(() => {});
-      }
-    })();
-
-    /**
-     * ============================================================================
-     * 1. EXACT COURSES & WEEKLY TIMETABLE (II SEM M.Tech-DS 2026-2028, Room D 105)
-     * ============================================================================
-     */
-    const COURSES = {
-      '26DS611': {
-        code: '26DS611',
-        name: 'Deep Learning',
-        short: 'Deep Learning',
-        faculty: 'Dr. Sowmya V',
-        accentHex: '#4F46E5',
-        pillStyle: 'background:rgba(79,70,229,0.12);color:#4F46E5;'
-      },
-      '26DS634': {
-        code: '26DS634',
-        name: 'Text Mining and Analytics',
-        short: 'Text Mining',
-        faculty: 'Dr. Premjith B',
-        accentHex: '#10B981',
-        pillStyle: 'background:rgba(16,185,129,0.12);color:#059669;'
-      },
-      '26DS632': {
-        code: '26DS632',
-        name: 'Intro to Statistical Modeling & PGM',
-        short: 'Stat Modeling & PGM',
-        faculty: 'Dr. Biswajit Das',
-        accentHex: '#F59E0B',
-        pillStyle: 'background:rgba(245,158,11,0.14);color:#D97706;'
-      },
-      '26DS637': {
-        code: '26DS637',
-        name: 'Multimodal Artificial Intelligence',
-        short: 'Multimodal AI',
-        faculty: 'Dr. Premjith B',
-        accentHex: '#8B5CF6',
-        pillStyle: 'background:rgba(139,92,246,0.12);color:#7C3AED;'
-      },
-      '26DS742': {
-        code: '26DS742',
-        name: 'Reinforcement Learning',
-        short: 'Reinforcement Learning',
-        faculty: 'Dr. Biswajit Das',
-        accentHex: '#F43F5E',
-        pillStyle: 'background:rgba(244,63,94,0.12);color:#E11D48;'
-      },
-      '26DS736': {
-        code: '26DS736',
-        name: 'Deep Learning for Visual Recognition',
-        short: 'DL Visual Recognition',
-        faculty: 'Dr. Sowmya V',
-        accentHex: '#0EA5E9',
-        pillStyle: 'background:rgba(14,165,233,0.12);color:#0284C7;'
-      },
-      '26CUL500': {
-        code: '26CUL500',
-        name: 'IAM Meditation',
-        short: 'IAM Meditation',
-        faculty: 'Dr. Geetha P',
-        accentHex: '#14B8A6',
-        pillStyle: 'background:rgba(20,184,166,0.12);color:#0D9488;'
-      },
-      'CIR-S1': {
-        code: 'CIR-1',
-        name: 'CIR • Session 1 (10:45 – 11:35)',
-        short: 'CIR Session 1',
-        faculty: 'CIR Department • Hour 1',
-        accentHex: '#EC4899',
-        pillStyle: 'background:rgba(236,72,153,0.12);color:#DB2777;',
-        isCirSession: true
-      },
-      'CIR-S2': {
-        code: 'CIR-2',
-        name: 'CIR • Session 2 (11:35 – 12:25)',
-        short: 'CIR Session 2',
-        faculty: 'CIR Department • Hour 2',
-        accentHex: '#DB2777',
-        pillStyle: 'background:rgba(219,39,119,0.12);color:#BE185D;',
-        isCirSession: true
-      },
-      'CIR-S3': {
-        code: 'CIR-3',
-        name: 'CIR • Session 3 (12:25 – 01:15)',
-        short: 'CIR Session 3',
-        faculty: 'CIR Department • Hour 3',
-        accentHex: '#E11D48',
-        pillStyle: 'background:rgba(225,29,72,0.12);color:#BE123C;',
-        isCirSession: true
-      }
-    };
-
-    const WEEKLY_TIMETABLE = {
-      1: {
-        dayName: 'Monday',
-        blocks: [
-          {
-            id: 'MON_B1',
-            courseCode: '26DS611',
-            timeRange: '08:50 – 10:30',
-            slots: [
-              { slotId: 'S2', label: '08:50 – 09:40' },
-              { slotId: 'S3', label: '09:40 – 10:30' }
-            ]
-          },
-          {
-            id: 'MON_CIR_1',
-            courseCode: 'CIR-S1',
-            isCirDedicated: true,
-            sessionNumber: 1,
-            timeRange: '10:45 – 11:35',
-            slots: [
-              { slotId: 'S4', label: '10:45 – 11:35' }
-            ]
-          },
-          {
-            id: 'MON_CIR_2',
-            courseCode: 'CIR-S2',
-            isCirDedicated: true,
-            sessionNumber: 2,
-            timeRange: '11:35 – 12:25',
-            slots: [
-              { slotId: 'S5', label: '11:35 – 12:25' }
-            ]
-          },
-          {
-            id: 'MON_CIR_3',
-            courseCode: 'CIR-S3',
-            isCirDedicated: true,
-            sessionNumber: 3,
-            timeRange: '12:25 – 01:15',
-            slots: [
-              { slotId: 'S6', label: '12:25 – 01:15' }
-            ]
-          },
-          {
-            id: 'MON_B2',
-            courseCode: '26DS736',
-            timeRange: '01:15 – 02:55',
-            slots: [
-              { slotId: 'S8', label: '01:15 – 02:05' },
-              { slotId: 'S9', label: '02:05 – 02:55' }
-            ]
-          }
-        ],
-        nonCreditNote: '08:00 & 02:55–05:25 Evaluation'
-      },
-      2: {
-        dayName: 'Tuesday',
-        blocks: [
-          {
-            id: 'TUE_B1',
-            courseCode: '26DS634',
-            timeRange: '08:50 – 10:30',
-            slots: [
-              { slotId: 'S2', label: '08:50 – 09:40' },
-              { slotId: 'S3', label: '09:40 – 10:30' }
-            ]
-          },
-          {
-            id: 'TUE_B2',
-            courseCode: '26DS632',
-            timeRange: '10:45 – 01:15',
-            slots: [
-              { slotId: 'S4', label: '10:45 – 11:35' },
-              { slotId: 'S5', label: '11:35 – 12:25' },
-              { slotId: 'S6', label: '12:25 – 01:15' }
-            ]
-          },
-          {
-            id: 'TUE_B3',
-            courseCode: '26DS736',
-            timeRange: '01:15 – 03:45',
-            slots: [
-              { slotId: 'S8', label: '01:15 – 02:05' },
-              { slotId: 'S9', label: '02:05 – 02:55' },
-              { slotId: 'S10', label: '02:55 – 03:45' }
-            ]
-          }
-        ],
-        nonCreditNote: '08:00 & 03:45–05:25 Evaluation'
-      },
-      3: {
-        dayName: 'Wednesday',
-        blocks: [
-          {
-            id: 'WED_B1',
-            courseCode: '26DS632',
-            timeRange: '08:50 – 10:30',
-            slots: [
-              { slotId: 'S2', label: '08:50 – 09:40' },
-              { slotId: 'S3', label: '09:40 – 10:30' }
-            ]
-          },
-          {
-            id: 'WED_B2',
-            courseCode: '26CUL500',
-            timeRange: '10:45 – 11:35',
-            slots: [
-              { slotId: 'S4', label: '10:45 – 11:35' }
-            ]
-          },
-          {
-            id: 'WED_B3',
-            courseCode: '26DS637',
-            timeRange: '01:15 – 03:45',
-            slots: [
-              { slotId: 'S8', label: '01:15 – 02:05' },
-              { slotId: 'S9', label: '02:05 – 02:55' },
-              { slotId: 'S10', label: '02:55 – 03:45' }
-            ]
-          }
-        ],
-        nonCreditNote: '08:00, 11:35–01:15 & 03:45–05:25 Evaluation'
-      },
-      4: {
-        dayName: 'Thursday',
-        blocks: [
-          {
-            id: 'THU_B1',
-            courseCode: '26DS742',
-            timeRange: '08:50 – 10:30',
-            slots: [
-              { slotId: 'S2', label: '08:50 – 09:40' },
-              { slotId: 'S3', label: '09:40 – 10:30' }
-            ]
-          },
-          {
-            id: 'THU_B2',
-            courseCode: '26DS634',
-            timeRange: '10:45 – 01:15',
-            slots: [
-              { slotId: 'S4', label: '10:45 – 11:35' },
-              { slotId: 'S5', label: '11:35 – 12:25' },
-              { slotId: 'S6', label: '12:25 – 01:15' }
-            ]
-          },
-          {
-            id: 'THU_B3',
-            courseCode: '26DS611',
-            timeRange: '01:15 – 02:55',
-            slots: [
-              { slotId: 'S8', label: '01:15 – 02:05' },
-              { slotId: 'S9', label: '02:05 – 02:55' }
-            ]
-          }
-        ],
-        nonCreditNote: '08:00 & 02:55–05:25 Evaluation'
-      },
-      5: {
-        dayName: 'Friday',
-        blocks: [
-          {
-            id: 'FRI_B1',
-            courseCode: '26DS637',
-            timeRange: '08:50 – 10:30',
-            slots: [
-              { slotId: 'S2', label: '08:50 – 09:40' },
-              { slotId: 'S3', label: '09:40 – 10:30' }
-            ]
-          },
-          {
-            id: 'FRI_B2',
-            courseCode: '26DS611',
-            timeRange: '10:45 – 12:25',
-            slots: [
-              { slotId: 'S4', label: '10:45 – 11:35' },
-              { slotId: 'S5', label: '11:35 – 12:25' }
-            ]
-          },
-          {
-            id: 'FRI_B3',
-            courseCode: '26DS742',
-            timeRange: '02:05 – 04:35',
-            slots: [
-              { slotId: 'S9', label: '02:05 – 02:55' },
-              { slotId: 'S10', label: '02:55 – 03:45' },
-              { slotId: 'S11', label: '03:45 – 04:35' }
-            ]
-          }
-        ],
-        nonCreditNote: '08:00, 12:25–01:15 & 04:35–05:25 Evaluation'
-      }
-    };
-
-    /**
-     * ============================================================================
-     * 2. EXACT ACADEMIC CALENDAR ENGINE (Nov 30, 2026 -> Apr 17, 2027)
-     * ============================================================================
-     */
-    const DEFAULT_TODAY_ISO = '2026-12-08';
-    const SEM_START_ISO = '2026-11-30';
-    const END_SEM_EXAM_ISO = '2027-04-17';
+<!-- ... existing code ... -->
+    const DEFAULT_TODAY_ISO = getDeviceTodayISO();
+    let lastKnownTodayISO = DEFAULT_TODAY_ISO;
 
     const NON_WORKING_DATES = {
-      '2026-12-06': 'Sunday Holiday',
-      '2026-12-12': '2nd Saturday Holiday',
-      '2026-12-13': 'Sunday Holiday',
-      '2026-12-20': 'Sunday Holiday',
-      '2026-12-25': 'Christmas Holiday',
-      '2026-12-26': '4th Saturday Holiday',
-      '2026-12-27': 'Sunday Holiday',
-      '2027-01-01': 'New Year Holiday',
-      '2027-01-02': 'Saturday Holiday',
-      '2027-01-03': 'Sunday Holiday',
-      '2027-01-10': 'Sunday Holiday',
-      '2027-01-11': 'Winter Break',
-      '2027-01-12': 'Winter Break',
-      '2027-01-13': 'Winter Break',
-      '2027-01-14': 'Winter Break',
-      '2027-01-15': 'Pongal Holiday',
-      '2027-01-16': 'Uzhavar Thirunal Holiday',
-      '2027-01-17': 'Sunday Holiday',
-      '2027-01-18': 'Winter Break',
-      '2027-01-19': 'Winter Break',
-      '2027-01-20': 'Winter Break',
-      '2027-01-21': 'Winter Break',
-      '2027-01-22': 'Winter Break',
-      '2027-01-23': 'Thaipoosam Holiday',
-      '2027-01-24': 'Sunday Holiday',
-      '2027-01-25': 'Winter Break',
-      '2027-01-26': 'Republic Day Holiday',
-      '2027-01-31': 'Sunday Holiday',
-      '2027-02-07': 'Sunday Holiday',
-      '2027-02-13': '2nd Saturday Holiday',
-      '2027-02-14': 'Sunday Holiday',
-      '2027-02-21': 'Sunday Holiday',
-      '2027-02-27': '4th Saturday Holiday',
-      '2027-02-28': 'Sunday Holiday',
-      '2027-03-07': 'Sunday Holiday',
-      '2027-03-10': 'Ramzan Holiday',
-      '2027-03-13': '2nd Saturday Holiday',
-      '2027-03-14': 'Sunday Holiday',
-      '2027-03-21': 'Sunday Holiday',
-      '2027-03-26': 'Good Friday Holiday',
-      '2027-03-27': '4th Saturday Holiday',
-      '2027-03-28': 'Sunday Holiday',
-      '2027-04-04': 'Sunday Holiday',
-      '2027-04-08': 'Ugadi Holiday',
-      '2027-04-10': '2nd Saturday Holiday',
-      '2027-04-11': 'Sunday Holiday',
-      '2027-04-14': 'Tamil New Year Holiday',
-      '2027-04-15': 'Vishu Holiday'
-    };
-
-    const SATURDAY_SWAPS = {
-      '2026-12-05': { ttDay: 2, label: "Tuesday's Timetable" },
-      '2026-12-19': { ttDay: 3, label: "Wednesday's Timetable" },
-      '2027-01-09': { ttDay: 4, label: "Thursday's Timetable" },
-      '2027-01-30': { ttDay: 5, label: "Friday's Timetable" },
-      '2027-02-06': { ttDay: 1, label: "Monday's Timetable" },
-      '2027-02-20': { ttDay: 2, label: "Tuesday's Timetable" },
-      '2027-03-06': { ttDay: 3, label: "Wednesday's Timetable" },
-      '2027-03-20': { ttDay: 4, label: "Thursday's Timetable" },
-      '2027-04-03': { ttDay: 5, label: "Friday's Timetable" }
-    };
-
-    const SPECIAL_NOTES = {
-      '2026-11-30': 'Commencement of Even Sem (I Year M.Tech)',
-      '2027-01-08': 'Campus level Pongal Celebration (Culturals)',
-      '2027-01-09': 'Campus level Pongal Celebration (Feast)',
-      '2027-02-04': 'Anokha Techfest',
-      '2027-02-05': 'Anokha Techfest',
-      '2027-02-06': 'Anokha Techfest',
-      '2027-02-08': 'Mid-Term Exams (I Year M.Tech)',
-      '2027-02-09': 'Mid-Term Exams (I Year M.Tech)',
-      '2027-02-10': 'Mid-Term Exams (I Year M.Tech)',
-      '2027-02-11': 'Mid-Term Exams (I Year M.Tech)',
-      '2027-02-12': 'Mid-Term Exams (I Year M.Tech)',
-      '2027-03-04': 'Amritotsavam',
-      '2027-03-05': 'Amritotsavam',
-      '2027-03-06': 'Maha Sivarathri',
-      '2027-03-12': 'Institution Day',
-      '2027-03-19': 'Campus level Ugadi Celebration (Culturals)',
-      '2027-03-20': 'Campus level Ugadi Celebration (Feast)',
-      '2027-03-22': 'Campus level Holi Celebration',
-      '2027-04-16': 'Last Instruction Day (CD 90)',
-      '2027-04-17': "End Semester Exams Start (Monday's Timetable)"
-    };
-
-    const CALENDAR_MAP = {};
-    const WORKING_DAYS_LIST = [];
-
-    function parseISO(iso) {
-      const [y, m, d] = iso.split('-').map(Number);
-      return new Date(y, m - 1, d);
-    }
-
-    function toISO(dateObj) {
-      const y = dateObj.getFullYear();
-      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-      const d = String(dateObj.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
-
-    (function buildAcademicCalendar() {
-      let cursor = parseISO(SEM_START_ISO);
-      const end = parseISO(END_SEM_EXAM_ISO);
-      let cdCounter = 0;
-
-      while (cursor <= end) {
-        const iso = toISO(cursor);
-        const dow = cursor.getDay();
-
-        if (iso === END_SEM_EXAM_ISO) {
-          CALENDAR_MAP[iso] = {
-            iso,
-            dow,
-            isWorking: false,
-            isExamStart: true,
-            cd: null,
-            ttDay: 1,
-            reason: SPECIAL_NOTES[iso],
-            note: SPECIAL_NOTES[iso]
-          };
-        } else if (NON_WORKING_DATES[iso] || dow === 0 || (dow === 6 && !SATURDAY_SWAPS[iso])) {
-          CALENDAR_MAP[iso] = {
-            iso,
-            dow,
-            isWorking: false,
-            cd: null,
-            ttDay: null,
-            reason: NON_WORKING_DATES[iso] || (dow === 0 ? 'Sunday Holiday' : 'Saturday Holiday'),
-            note: SPECIAL_NOTES[iso] || null
-          };
-        } else {
-          cdCounter += 1;
-          const isSatSwap = dow === 6 && !!SATURDAY_SWAPS[iso];
-          const ttDay = isSatSwap ? SATURDAY_SWAPS[iso].ttDay : dow;
-          const entry = {
-            iso,
-            dow,
-            isWorking: true,
-            cd: cdCounter,
-            ttDay,
-            isSatSwap,
-            swapLabel: isSatSwap ? SATURDAY_SWAPS[iso].label : null,
-            isMidTerm: iso >= '2027-02-08' && iso <= '2027-02-12',
-            note: SPECIAL_NOTES[iso] || null
-          };
-          CALENDAR_MAP[iso] = entry;
-          WORKING_DAYS_LIST.push(entry);
-        }
-
-        cursor.setDate(cursor.getDate() + 1);
-      }
-    })();
-
-    /**
-     * ============================================================================
-     * 3. STATE MANAGEMENT & LOCALSTORAGE PERSISTENCE
-     * ============================================================================
-     */
-    const STORAGE_KEY = 'mtech_ds_sem2_attendance_v1';
-    const THEME_KEY = 'mtech_ds_theme_v1';
-
+<!-- ... existing code ... -->
     let appState = {
       records: {},
       selectedDate: DEFAULT_TODAY_ISO,
       activeTab: 'today',
-      calMonth: '2026-12'
+      calMonth: DEFAULT_TODAY_ISO.slice(0, 7)
     };
 
+    function syncLiveDateIfChanged(forceJump = false) {
+      const currentToday = getDeviceTodayISO();
+      if (forceJump || currentToday !== lastKnownTodayISO) {
+        lastKnownTodayISO = currentToday;
+        appState.selectedDate = currentToday;
+        appState.calMonth = currentToday.slice(0, 7);
+        renderAll();
+      }
+    }
+
+    function scheduleMidnightRollover() {
+      const now = new Date();
+      const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 2);
+      const msUntilMidnight = Math.max(1000, nextMidnight.getTime() - now.getTime());
+      setTimeout(() => {
+        syncLiveDateIfChanged(true);
+        scheduleMidnightRollover();
+      }, msUntilMidnight);
+    }
+
     function getDefaultSeededRecords() {
-      const records = {};
-      for (const day of WORKING_DAYS_LIST) {
-        if (day.iso < DEFAULT_TODAY_ISO) {
-          records[day.iso] = {};
-          const tt = WEEKLY_TIMETABLE[day.ttDay];
-          for (const block of tt.blocks) {
-            for (const slot of block.slots) {
-              records[day.iso][`${block.id}_${slot.slotId}`] = 'attended';
-            }
-          }
-        }
-      }
-      return records;
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed.records === 'object') {
-            appState.records = parsed.records;
-            // Migrate any legacy MON_CIR_S4/S5/S6 keys into individual CIR session blocks
-            for (const iso of Object.keys(appState.records)) {
-              const rec = appState.records[iso];
-              if (rec['MON_CIR_S4'] && !rec['MON_CIR_1_S4']) rec['MON_CIR_1_S4'] = rec['MON_CIR_S4'];
-              if (rec['MON_CIR_S5'] && !rec['MON_CIR_2_S5']) rec['MON_CIR_2_S5'] = rec['MON_CIR_S5'];
-              if (rec['MON_CIR_S6'] && !rec['MON_CIR_3_S6']) rec['MON_CIR_3_S6'] = rec['MON_CIR_S6'];
-            }
-            return;
-          }
-        }
-      } catch (e) {}
-      appState.records = getDefaultSeededRecords();
-      saveState();
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          records: appState.records,
-          updatedAt: new Date().toISOString()
-        }));
-      } catch (e) {}
-    }
-
-    /**
-     * ============================================================================
-     * 4. 80% ATTENDANCE ANALYTICS & BUNK CALCULATOR ENGINE
-     * ============================================================================
-     */
-    function computeStats() {
-      const stats = {};
-      for (const code of Object.keys(COURSES)) {
-        stats[code] = {
-          code,
-          attended: 0,
-          absent: 0,
-          cancelled: 0,
-          conducted: 0,
-          totalSemesterHours: 0,
-          remainingScheduledHours: 0
-        };
-      }
-
-      for (const day of WORKING_DAYS_LIST) {
-        const tt = WEEKLY_TIMETABLE[day.ttDay];
-        const dayRec = appState.records[day.iso] || {};
-
-        for (const block of tt.blocks) {
-          const c = stats[block.courseCode];
-          for (const slot of block.slots) {
-            const key = `${block.id}_${slot.slotId}`;
-            const status = dayRec[key] || null;
-
-            if (status === 'cancelled') {
-              c.cancelled += 1;
-            } else {
-              c.totalSemesterHours += 1;
-              if (status === 'attended') {
-                c.attended += 1;
-                c.conducted += 1;
-              } else if (status === 'absent') {
-                c.absent += 1;
-                c.conducted += 1;
-              } else {
-                c.remainingScheduledHours += 1;
-              }
-            }
-          }
-        }
-      }
-
-      let totalAttended = 0;
-      let totalConducted = 0;
-      let totalSemesterAll = 0;
-      let totalRemainingAll = 0;
-
-      for (const code of Object.keys(stats)) {
-        const s = stats[code];
-        totalAttended += s.attended;
-        totalConducted += s.conducted;
-        totalSemesterAll += s.totalSemesterHours;
-        totalRemainingAll += s.remainingScheduledHours;
-
-        s.pct = s.conducted > 0 ? (s.attended / s.conducted) * 100 : 100;
-        s.currentSafeBunks = s.conducted > 0
-          ? Math.max(0, Math.floor((s.attended - 0.8 * s.conducted) / 0.8))
-          : 0;
-
-        const maxSemesterAbsences = Math.floor(0.20 * s.totalSemesterHours);
-        s.semesterSafeBunksLeft = Math.max(0, maxSemesterAbsences - s.absent);
-
-        if (s.conducted > 0 && s.pct < 80) {
-          s.neededToRecover = Math.ceil((0.8 * s.conducted - s.attended) / 0.2 - 1e-9);
-        } else {
-          s.neededToRecover = 0;
-        }
-      }
-
-      const overallPct = totalConducted > 0 ? (totalAttended / totalConducted) * 100 : 100;
-      const overallNeeded = (totalConducted > 0 && overallPct < 80)
-        ? Math.ceil((0.8 * totalConducted - totalAttended) / 0.2 - 1e-9)
-        : 0;
-
-      return {
-        byCourse: stats,
-        overall: {
-          attended: totalAttended,
-          conducted: totalConducted,
-          totalSemesterHours: totalSemesterAll,
-          remainingHours: totalRemainingAll,
-          pct: overallPct,
-          neededToRecover: overallNeeded
-        }
-      };
-    }
-
-    /**
-     * ============================================================================
-     * 5. ATTENDANCE MARKING ACTIONS
-     * ============================================================================
-     */
-    function setSlotStatus(iso, slotKey, newStatus) {
-      if (!appState.records[iso]) appState.records[iso] = {};
-      if (appState.records[iso][slotKey] === newStatus) {
-        delete appState.records[iso][slotKey];
-      } else {
-        appState.records[iso][slotKey] = newStatus;
-      }
-      saveState();
-      renderAll();
-    }
-
-    function setBlockStatus(iso, blockId, newStatus) {
-      const dayInfo = CALENDAR_MAP[iso];
-      if (!dayInfo || !dayInfo.isWorking) return;
-      const block = WEEKLY_TIMETABLE[dayInfo.ttDay].blocks.find(b => b.id === blockId);
-      if (!block) return;
-
-      if (!appState.records[iso]) appState.records[iso] = {};
-      const allAlreadySet = block.slots.every(s => appState.records[iso][`${block.id}_${s.slotId}`] === newStatus);
-
-      for (const s of block.slots) {
-        const key = `${block.id}_${s.slotId}`;
-        if (allAlreadySet) {
-          delete appState.records[iso][key];
-        } else {
-          appState.records[iso][key] = newStatus;
-        }
-      }
-      saveState();
-      renderAll();
-    }
-
-    function markAllCirDayAttended(iso) {
-      const dayInfo = CALENDAR_MAP[iso];
-      if (!dayInfo || !dayInfo.isWorking) return;
-      if (!appState.records[iso]) appState.records[iso] = {};
-      const cirBlocks = WEEKLY_TIMETABLE[dayInfo.ttDay].blocks.filter(b => b.isCirDedicated);
-      for (const block of cirBlocks) {
-        for (const s of block.slots) {
-          appState.records[iso][`${block.id}_${s.slotId}`] = 'attended';
-        }
-      }
-      saveState();
-      renderAll();
-      showToast('All 3 CIR sessions marked Attended ✓');
-    }
-
-    function markAllDayAttended() {
-      const iso = appState.selectedDate;
-      const dayInfo = CALENDAR_MAP[iso];
-      if (!dayInfo || !dayInfo.isWorking) {
-        showToast('No regular classes on this date');
-        return;
-      }
-      if (!appState.records[iso]) appState.records[iso] = {};
-      const tt = WEEKLY_TIMETABLE[dayInfo.ttDay];
-      for (const block of tt.blocks) {
-        for (const s of block.slots) {
-          appState.records[iso][`${block.id}_${s.slotId}`] = 'attended';
-        }
-      }
-      saveState();
-      renderAll();
-      showToast('All classes marked Attended ✓');
-    }
-
-    /**
-     * ============================================================================
-     * 6. UI RENDERING FUNCTIONS
-     * ============================================================================
-     */
-    function getStatusStyle(pct) {
-      if (pct >= 80) {
-        return { textClass: 'text-emerald', stroke: '#10B981', pillClass: 'pill-emerald' };
-      } else if (pct >= 75) {
-        return { textClass: 'text-amber', stroke: '#F59E0B', pillClass: 'pill-amber' };
-      } else {
-        return { textClass: 'text-rose', stroke: '#F43F5E', pillClass: 'pill-rose' };
-      }
-    }
-
-    function renderRingSVG(pct, strokeColor, size = 68, strokeWidth = 6.5) {
-      const radius = (size - strokeWidth) / 2;
-      const circumference = 2 * Math.PI * radius;
-      const clamped = Math.max(0, Math.min(100, pct));
-      const offset = circumference - (clamped / 100) * circumference;
-
-      return `
-        <div class="ring-wrap" style="width:${size}px;height:${size}px;">
-          <svg width="${size}" height="${size}" style="overflow:visible;">
-            <circle cx="${size / 2}" cy="${size / 2}" r="${radius}"
-              stroke="var(--ring-track)" stroke-width="${strokeWidth}" fill="transparent" />
-            <circle cx="${size / 2}" cy="${size / 2}" r="${radius}"
-              stroke="${strokeColor}" stroke-width="${strokeWidth}" fill="transparent"
-              stroke-dasharray="${circumference}" stroke-dashoffset="${offset}"
-              stroke-linecap="round" class="ring-progress" />
-          </svg>
-          <span class="ring-label">${pct.toFixed(0)}%</span>
-        </div>
-      `;
-    }
-
+<!-- ... existing code ... -->
     function renderTodayView(analytics) {
       const iso = appState.selectedDate;
       const dayInfo = CALENDAR_MAP[iso];
@@ -1613,139 +43,119 @@
       document.getElementById('datePicker').value = iso;
       document.getElementById('formattedDateHeading').textContent = `${weekdayShort}, ${datePretty}`;
 
+      const liveToday = getDeviceTodayISO();
+      const todayObj = parseISO(liveToday);
+      const todayLabel = todayObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      const todayBtn = document.getElementById('todayJumpBtn');
+      if (todayBtn) todayBtn.textContent = `Today (${todayLabel})`;
+
+      // Badges & Mark-All Button State
+      const badgesEl = document.getElementById('dayMetaBadges');
+      const markAllBtn = document.getElementById('markAllBtn');
+      let badgesHtml = '';
+      if (iso === liveToday) {
+        badgesHtml += `<span class="pill pill-indigo">TODAY</span>`;
+      }
+      if (dayInfo && dayInfo.isWorking) {
+        badgesHtml += `<span class="pill pill-neutral">CD ${dayInfo.cd} / 90</span>`;
+        if (dayInfo.isSatSwap) badgesHtml += `<span class="pill pill-amber">${dayInfo.swapLabel}</span>`;
+        if (dayInfo.isMidTerm) badgesHtml += `<span class="pill pill-indigo">Mid-Term</span>`;
+        markAllBtn.classList.remove('btn-disabled');
+      } else {
+        badgesHtml += `<span class="pill pill-rose">${dayInfo ? dayInfo.reason : 'Holiday'}</span>`;
+        markAllBtn.classList.add('btn-disabled');
+      }
+      if (dayInfo && dayInfo.note) {
+        badgesHtml += `<span class="pill pill-neutral">${dayInfo.note}</span>`;
+      }
+      badgesEl.innerHTML = badgesHtml;
+
+      // Top Summary Hero Card
       const ov = analytics.overall;
       const ovStyle = getStatusStyle(ov.pct);
-      const coursesBelow80 = Object.values(analytics.byCourse).filter(c => c.conducted > 0 && c.pct < 80).length;
-
       document.getElementById('todaySummaryCard').innerHTML = `
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;">
-          <div style="display:flex;flex-direction:column;gap:6px;">
-            <div style="display:flex;align-items:center;gap:8px;">
-              <span style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-faint);">Overall Standing</span>
-              <span class="pill ${ovStyle.pillClass}">${ov.pct >= 80 ? 'On Track' : `Need ${ov.neededToRecover}h`}</span>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;">
+          <div>
+            <span style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-faint);">Overall Attendance</span>
+            <div style="display:flex;align-items:baseline;gap:8px;margin-top:3px;">
+              <span style="font-size:26px;font-weight:900;letter-spacing:-0.02em;">${ov.pct.toFixed(1)}%</span>
+              <span style="font-size:12px;color:var(--text-muted);">${ov.attended}/${ov.conducted} hrs</span>
             </div>
-            <div style="display:flex;align-items:baseline;gap:8px;">
-              <span class="${ovStyle.textClass}" style="font-size:30px;font-weight:900;letter-spacing:-0.02em;">${ov.pct.toFixed(1)}%</span>
-              <span style="font-size:12px;font-weight:700;color:var(--text-faint);">${ov.attended} / ${ov.conducted} hrs</span>
-            </div>
-            <p style="font-size:12px;color:var(--text-muted);font-weight:500;">
-              ${coursesBelow80 === 0
-                ? 'All subjects & CIR sessions above 80%'
-                : `${coursesBelow80} subject/session${coursesBelow80 > 1 ? 's' : ''} currently below 80%`}
+            <p class="${ovStyle.textClass}" style="font-size:11px;font-weight:700;margin-top:4px;">
+              ${ov.pct >= 80
+                ? '✓ On track for the 80% requirement'
+                : `Attend next ${ov.neededToRecover} hr${ov.neededToRecover === 1 ? '' : 's'} to reach 80%`}
             </p>
           </div>
-          ${renderRingSVG(ov.pct, ovStyle.stroke, 70, 6.5)}
+          ${renderRingSVG(ov.pct, ovStyle.stroke, 64, 6)}
         </div>
       `;
 
-      const badgesEl = document.getElementById('dayMetaBadges');
-      const markAllBtn = document.getElementById('markAllBtn');
-
+      // Daily Classes & Separate CIR Individual Attendance Section
+      const container = document.getElementById('dailyClassesContainer');
       if (!dayInfo || !dayInfo.isWorking) {
-        markAllBtn.classList.add('btn-disabled');
-        badgesEl.innerHTML = `<span class="pill pill-rose">Non-Instruction Day</span>`;
-
-        document.getElementById('dailyClassesContainer').innerHTML = `
-          <div class="card" style="padding:32px 20px;text-align:center;">
-            <div style="width:48px;height:48px;border-radius:16px;background:var(--elevated);font-size:22px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;">
-              ${dayInfo?.isExamStart ? '📝' : '✨'}
-            </div>
-            <h3 style="font-size:16px;font-weight:800;">${dayInfo ? dayInfo.reason : 'Outside Semester'}</h3>
-            <p style="font-size:12px;color:var(--text-muted);max-width:260px;margin:6px auto 0;line-height:1.5;">
-              ${dayInfo?.isExamStart
-                ? "End Semester Examinations begin today following Monday's Timetable."
-                : 'No regular lectures scheduled on this date.'}
+        container.innerHTML = `
+          <div class="card" style="text-align:center;padding:32px 20px;">
+            <p style="font-size:15px;font-weight:800;">${dayInfo ? dayInfo.reason : 'No Scheduled Classes'}</p>
+            <p style="font-size:12px;color:var(--text-muted);margin-top:4px;">
+              ${dayInfo && dayInfo.note ? dayInfo.note : 'Enjoy your break — no attendance slots scheduled today.'}
             </p>
           </div>
         `;
         return;
       }
 
-      markAllBtn.classList.remove('btn-disabled');
       const tt = WEEKLY_TIMETABLE[dayInfo.ttDay];
-
-      badgesEl.innerHTML = `
-        <span class="pill pill-indigo">CD ${dayInfo.cd} of 90</span>
-        <span class="pill ${dayInfo.isSatSwap ? 'pill-amber' : 'pill-neutral'}">
-          ${dayInfo.isSatSwap ? '⚡ ' + dayInfo.swapLabel : tt.dayName}
-        </span>
-      `;
-
       const dayRec = appState.records[iso] || {};
-      let html = '';
-
-      if (dayInfo.note) {
-        html += `
-          <div style="border-radius:16px;background:var(--amber-soft);color:var(--amber-text);padding:10px 14px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;">
-            <span>📌</span>
-            <span>${dayInfo.note}</span>
-          </div>
-        `;
-      }
-
       const regularBlocks = tt.blocks.filter(b => !b.isCirDedicated);
       const cirBlocks = tt.blocks.filter(b => b.isCirDedicated);
 
-      // 1. Render Academic Core & Elective Blocks
-      for (const block of regularBlocks) {
+      const renderRegularBlockHTML = (block) => {
         const course = COURSES[block.courseCode];
         const cStat = analytics.byCourse[block.courseCode];
-        const cStyle = getStatusStyle(cStat.pct);
-        const hrsCount = block.slots.length;
+        const statuses = block.slots.map(s => dayRec[`${block.id}_${s.slotId}`] || null);
+        const allAtt = statuses.every(st => st === 'attended');
+        const allAbs = statuses.every(st => st === 'absent');
+        const allCan = statuses.every(st => st === 'cancelled');
 
-        const allAtt = block.slots.every(s => dayRec[`${block.id}_${s.slotId}`] === 'attended');
-        const allAbs = block.slots.every(s => dayRec[`${block.id}_${s.slotId}`] === 'absent');
-        const allCan = block.slots.every(s => dayRec[`${block.id}_${s.slotId}`] === 'cancelled');
-
-        html += `
+        return `
           <div class="card class-card">
             <div class="accent-strip" style="background:${course.accentHex};"></div>
-
-            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
               <div>
-                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <div style="display:flex;align-items:center;gap:6px;">
                   <span class="pill" style="${course.pillStyle}">${course.code}</span>
-                  <span style="font-size:11px;font-weight:600;color:var(--text-faint);">${block.timeRange} • ${hrsCount}h</span>
+                  <span style="font-size:11px;font-weight:700;color:var(--text-muted);">${block.timeRange}</span>
                 </div>
-                <h3 style="font-size:15px;font-weight:800;margin-top:4px;line-height:1.3;">${course.name}</h3>
-                <p style="font-size:11px;font-weight:500;color:var(--text-faint);margin-top:2px;">${course.faculty}</p>
+                <h3 style="font-size:15px;font-weight:800;margin-top:6px;">${course.name}</h3>
+                <p style="font-size:11px;color:var(--text-faint);margin-top:2px;">${course.faculty} • ${block.slots.length} hr${block.slots.length > 1 ? 's' : ''}</p>
               </div>
-
-              <div style="text-align:right;flex-shrink:0;">
-                <span class="pill ${cStyle.pillClass}" style="font-size:11px;">${cStat.pct.toFixed(0)}%</span>
-                <p style="font-size:10px;font-weight:700;color:var(--text-faint);margin-top:4px;">${cStat.attended}/${cStat.conducted}h</p>
-              </div>
+              <span class="pill ${getStatusStyle(cStat.pct).pillClass}">${cStat.pct.toFixed(0)}%</span>
             </div>
 
             <div class="segmented-grid">
-              <button onclick="setBlockStatus('${iso}', '${block.id}', 'attended')"
-                class="seg-btn ${allAtt ? 'seg-att' : ''}">Attended</button>
-              <button onclick="setBlockStatus('${iso}', '${block.id}', 'absent')"
-                class="seg-btn ${allAbs ? 'seg-abs' : ''}">Absent</button>
-              <button onclick="setBlockStatus('${iso}', '${block.id}', 'cancelled')"
-                class="seg-btn ${allCan ? 'seg-can' : ''}">Cancelled</button>
+              <button onclick="setBlockStatus('${iso}', '${block.id}', 'attended')" class="seg-btn ${allAtt ? 'seg-att' : ''}">Attended</button>
+              <button onclick="setBlockStatus('${iso}', '${block.id}', 'absent')" class="seg-btn ${allAbs ? 'seg-abs' : ''}">Absent</button>
+              <button onclick="setBlockStatus('${iso}', '${block.id}', 'cancelled')" class="seg-btn ${allCan ? 'seg-can' : ''}">Cancelled</button>
             </div>
 
-            ${hrsCount > 1 ? `
+            ${block.slots.length > 1 ? `
               <details class="slot-details">
                 <summary>
-                  <span>Individual Hours (${hrsCount} slots)</span>
+                  <span>Individual Hourly Slots (${block.slots.length})</span>
                   <span>▾</span>
                 </summary>
-                <div style="padding-top:8px;border-top:1px solid var(--border);margin-top:4px;display:flex;flex-direction:column;gap:6px;">
+                <div style="display:flex;flex-direction:column;gap:6px;padding-top:6px;">
                   ${block.slots.map(s => {
-                    const key = `${block.id}_${s.slotId}`;
-                    const st = dayRec[key] || null;
+                    const sKey = `${block.id}_${s.slotId}`;
+                    const st = dayRec[sKey] || null;
                     return `
-                      <div style="display:flex;align-items:center;justify-content:space-between;">
-                        <span style="font-size:11px;font-weight:600;color:var(--text-muted);">${s.label}</span>
+                      <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;padding:4px 8px;border-radius:10px;background:var(--elevated);">
+                        <span style="font-weight:700;color:var(--text-muted);">${s.slotId} • ${s.label}</span>
                         <div class="mini-seg">
-                          <button onclick="setSlotStatus('${iso}', '${key}', 'attended')"
-                            class="mini-btn ${st === 'attended' ? 'seg-att' : ''}">P</button>
-                          <button onclick="setSlotStatus('${iso}', '${key}', 'absent')"
-                            class="mini-btn ${st === 'absent' ? 'seg-abs' : ''}">A</button>
-                          <button onclick="setSlotStatus('${iso}', '${key}', 'cancelled')"
-                            class="mini-btn ${st === 'cancelled' ? 'seg-can' : ''}">C</button>
+                          <button onclick="setSlotStatus('${iso}', '${sKey}', 'attended')" class="mini-btn ${st === 'attended' ? 'seg-att' : ''}">P</button>
+                          <button onclick="setSlotStatus('${iso}', '${sKey}', 'absent')" class="mini-btn ${st === 'absent' ? 'seg-abs' : ''}">A</button>
+                          <button onclick="setSlotStatus('${iso}', '${sKey}', 'cancelled')" class="mini-btn ${st === 'cancelled' ? 'seg-can' : ''}">C</button>
                         </div>
                       </div>
                     `;
@@ -1755,564 +165,133 @@
             ` : ''}
           </div>
         `;
-      }
+      };
 
-      // 2. Render Separate Dedicated CIR Individual Attendance Section (when scheduled)
-      if (cirBlocks.length > 0) {
-        let cirAttTotal = 0;
-        let cirCondTotal = 0;
-        cirBlocks.forEach(b => {
-          const st = analytics.byCourse[b.courseCode];
-          cirAttTotal += st.attended;
-          cirCondTotal += st.conducted;
-        });
-        const cirAggPct = cirCondTotal > 0 ? (cirAttTotal / cirCondTotal) * 100 : 100;
-        const cirAggStyle = getStatusStyle(cirAggPct);
-
-        html += `
+      const renderCirSectionHTML = () => {
+        if (cirBlocks.length === 0) return '';
+        return `
           <div class="cir-section-wrap">
-            <div style="display:flex;align-items:center;justify-content:space-between;padding:2px 4px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px;">
               <div>
-                <div style="display:flex;align-items:center;gap:6px;">
-                  <span style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:0.06em;color:#DB2777;">CIR • Individual Attendance</span>
-                  <span class="pill ${cirAggStyle.pillClass}" style="font-size:10px;">${cirAggPct.toFixed(0)}%</span>
-                </div>
-                <p style="font-size:11px;color:var(--text-muted);margin-top:2px;">3 separate Monday sessions (${cirAttTotal}/${cirCondTotal} hrs)</p>
+                <span style="font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:0.06em;color:#DB2777;">
+                  CIR • Individual Attendance
+                </span>
+                <p style="font-size:11px;color:var(--text-muted);margin-top:2px;">3 separate 50-min classes (10:45 – 01:15)</p>
               </div>
-              <button onclick="markAllCirDayAttended('${iso}')" style="padding:6px 11px;border-radius:999px;background:#DB2777;color:#FFF;font-size:11px;font-weight:800;">
+              <button onclick="markAllCirDayAttended('${iso}')" class="pill pill-emerald" style="padding:6px 11px;font-size:11px;">
                 All 3 Present
               </button>
             </div>
-
             ${cirBlocks.map(block => {
               const course = COURSES[block.courseCode];
               const cStat = analytics.byCourse[block.courseCode];
-              const cStyle = getStatusStyle(cStat.pct);
               const slot = block.slots[0];
-              const slotKey = `${block.id}_${slot.slotId}`;
-              const currentStatus = dayRec[slotKey] || null;
-
+              const sKey = `${block.id}_${slot.slotId}`;
+              const st = dayRec[sKey] || null;
               return `
                 <div class="cir-slot-card">
-                  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                     <div>
                       <div style="display:flex;align-items:center;gap:6px;">
-                        <span class="pill" style="${course.pillStyle}">CIR Session ${block.sessionNumber}</span>
+                        <span class="pill" style="${course.pillStyle}">${course.code}</span>
                         <span style="font-size:11px;font-weight:700;color:var(--text-muted);">${block.timeRange}</span>
                       </div>
-                      <p style="font-size:11px;color:var(--text-faint);margin-top:3px;">Slot ${slot.slotId} • Individual CIR Class</p>
+                      <h4 style="font-size:14px;font-weight:800;margin-top:4px;">${course.short}</h4>
                     </div>
-                    <div style="text-align:right;">
-                      <span class="pill ${cStyle.pillClass}">${cStat.pct.toFixed(0)}%</span>
-                      <p style="font-size:10px;font-weight:700;color:var(--text-faint);margin-top:2px;">${cStat.attended}/${cStat.conducted}h</p>
-                    </div>
+                    <span class="pill ${getStatusStyle(cStat.pct).pillClass}">${cStat.pct.toFixed(0)}%</span>
                   </div>
-
                   <div class="cir-mini-grid">
-                    <button onclick="setSlotStatus('${iso}', '${slotKey}', 'attended')"
-                      class="cir-mini-btn ${currentStatus === 'attended' ? 'seg-att' : ''}">Attended</button>
-                    <button onclick="setSlotStatus('${iso}', '${slotKey}', 'absent')"
-                      class="cir-mini-btn ${currentStatus === 'absent' ? 'seg-abs' : ''}">Absent</button>
-                    <button onclick="setSlotStatus('${iso}', '${slotKey}', 'cancelled')"
-                      class="cir-mini-btn ${currentStatus === 'cancelled' ? 'seg-can' : ''}">Cancelled</button>
+                    <button onclick="setSlotStatus('${iso}', '${sKey}', 'attended')" class="cir-mini-btn ${st === 'attended' ? 'seg-att' : ''}">Attended</button>
+                    <button onclick="setSlotStatus('${iso}', '${sKey}', 'absent')" class="cir-mini-btn ${st === 'absent' ? 'seg-abs' : ''}">Absent</button>
+                    <button onclick="setSlotStatus('${iso}', '${sKey}', 'cancelled')" class="cir-mini-btn ${st === 'cancelled' ? 'seg-can' : ''}">Cancelled</button>
                   </div>
                 </div>
               `;
             }).join('')}
           </div>
         `;
+      };
+
+      // Insert CIR section right after the morning block (index 0) on Monday/Monday-swaps
+      let blocksHtml = '';
+      if (regularBlocks.length > 0) {
+        blocksHtml += renderRegularBlockHTML(regularBlocks[0]);
       }
-
-      html += `
-        <p style="text-align:center;font-size:11px;color:var(--text-faint);padding-top:2px;">
-          Non-credit: ${tt.nonCreditNote}
-        </p>
-      `;
-
-      document.getElementById('dailyClassesContainer').innerHTML = html;
+      if (cirBlocks.length > 0) {
+        blocksHtml += renderCirSectionHTML();
+      }
+      for (let i = 1; i < regularBlocks.length; i++) {
+        blocksHtml += renderRegularBlockHTML(regularBlocks[i]);
+      }
+      blocksHtml += `<p style="text-align:center;font-size:11px;color:var(--text-faint);padding-top:2px;">${tt.nonCreditNote}</p>`;
+      container.innerHTML = blocksHtml;
     }
 
     function renderCourseCardHTML(code, analytics) {
       const course = COURSES[code];
       const s = analytics.byCourse[code];
-      const st = getStatusStyle(s.pct);
-
+      const stStyle = getStatusStyle(s.pct);
       return `
-        <div class="card">
+        <div class="card class-card">
+          <div class="accent-strip" style="background:${course.accentHex};"></div>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
-            <div style="min-width:0;">
+            <div style="flex:1;min-width:0;">
               <div style="display:flex;align-items:center;gap:6px;">
                 <span class="pill" style="${course.pillStyle}">${course.code}</span>
-                <span style="font-size:11px;color:var(--text-faint);">${course.faculty}</span>
+                <span style="font-size:11px;color:var(--text-faint);">${s.totalSemesterHours}h total</span>
               </div>
-              <h3 style="font-size:15px;font-weight:800;margin-top:4px;">${course.name}</h3>
-              <p style="font-size:11px;font-weight:600;color:var(--text-faint);margin-top:2px;">${s.attended} attended of ${s.conducted} conducted hrs</p>
+              <h3 style="font-size:15px;font-weight:800;margin-top:5px;">${course.name}</h3>
+              <p style="font-size:11px;color:var(--text-muted);margin-top:2px;">${course.faculty}</p>
             </div>
-            ${renderRingSVG(s.pct, st.stroke, 58, 5.5)}
+            ${renderRingSVG(s.pct, stStyle.stroke, 62, 6)}
           </div>
 
           <div class="metrics-3">
             <div class="metric-box">
-              <p style="font-size:9px;font-weight:800;text-transform:uppercase;color:var(--text-faint);">Buffer Now</p>
-              <p class="${s.currentSafeBunks > 0 ? 'text-emerald' : ''}" style="font-size:12px;font-weight:800;margin-top:2px;">
-                ${s.currentSafeBunks} hr${s.currentSafeBunks === 1 ? '' : 's'}
-              </p>
+              <span style="display:block;font-size:10px;font-weight:700;color:var(--text-faint);">Attended</span>
+              <span style="font-size:14px;font-weight:900;">${s.attended}/${s.conducted}</span>
             </div>
-
             <div class="metric-box">
-              <p style="font-size:9px;font-weight:800;text-transform:uppercase;color:var(--text-faint);">Sem Bunks</p>
-              <p class="text-indigo" style="font-size:12px;font-weight:800;margin-top:2px;">
-                ${s.semesterSafeBunksLeft} hr${s.semesterSafeBunksLeft === 1 ? '' : 's'}
-              </p>
+              <span style="display:block;font-size:10px;font-weight:700;color:var(--text-faint);">Safe Bunks</span>
+              <span class="text-emerald" style="font-size:14px;font-weight:900;">${s.currentSafeBunks}h</span>
             </div>
-
             <div class="metric-box">
-              <p style="font-size:9px;font-weight:800;text-transform:uppercase;color:var(--text-faint);">
-                ${s.neededToRecover > 0 ? 'Need' : 'Total'}
-              </p>
-              <p class="${s.neededToRecover > 0 ? 'text-rose' : ''}" style="font-size:12px;font-weight:800;margin-top:2px;">
-                ${s.neededToRecover > 0 ? `+${s.neededToRecover} hrs` : `${s.totalSemesterHours} hrs`}
-              </p>
+              <span style="display:block;font-size:10px;font-weight:700;color:var(--text-faint);">Sem Left</span>
+              <span style="font-size:14px;font-weight:900;">${s.remainingScheduledHours}h</span>
             </div>
           </div>
+
+          ${s.neededToRecover > 0 ? `
+            <p class="text-rose" style="font-size:11px;font-weight:700;margin-top:10px;">
+              ⚠ Attend next ${s.neededToRecover} consecutive hr${s.neededToRecover === 1 ? '' : 's'} to reach 80%
+            </p>
+          ` : ''}
         </div>
       `;
     }
 
     function renderCoursesView(analytics) {
       const ov = analytics.overall;
-
-      document.getElementById('overallCourseBanner').innerHTML = `
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;">
-          <div>
-            <span style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#A5B4FC;">Semester Aggregate</span>
-            <div style="display:flex;align-items:baseline;gap:8px;margin-top:4px;">
-              <h2 style="font-size:30px;font-weight:900;color:#FFF;">${ov.pct.toFixed(1)}%</h2>
-              <span style="font-size:12px;color:#A1A1AA;">${ov.attended}/${ov.conducted} hrs</span>
-            </div>
-            <p style="font-size:11px;color:#A1A1AA;margin-top:4px;">${ov.remainingHours} hours remaining in semester</p>
-          </div>
-          <div style="padding:10px 14px;border-radius:16px;background:rgba(255,255,255,0.1);text-align:center;">
-            <span style="display:block;font-size:9px;font-weight:800;text-transform:uppercase;color:#D4D4D8;">Target</span>
-            <span style="font-size:18px;font-weight:900;color:#34D399;">80%</span>
-          </div>
-        </div>
-      `;
-
-      const academicCodes = Object.keys(COURSES).filter(c => !COURSES[c].isCirSession);
-      const cirCodes = Object.keys(COURSES).filter(c => COURSES[c].isCirSession);
-
-      let cardsHtml = academicCodes.map(code => renderCourseCardHTML(code, analytics)).join('');
-
-      cardsHtml += `
-        <div class="cir-section-wrap" style="margin-top:4px;">
-          <div style="padding:4px 6px;">
-            <span style="font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:0.06em;color:#DB2777;">
-              CIR Individual Class Analytics
-            </span>
-            <p style="font-size:11px;color:var(--text-muted);margin-top:2px;">
-              Separate 80% tracking for each individual Monday CIR class
-            </p>
-          </div>
-          ${cirCodes.map(code => renderCourseCardHTML(code, analytics)).join('')}
-        </div>
-      `;
-
-      document.getElementById('coursesListContainer').innerHTML = cardsHtml;
-    }
-
-    const MONTHS_META = [
-      { key: '2026-11', label: 'Nov 26', year: 2026, month: 10 },
-      { key: '2026-12', label: 'Dec 26', year: 2026, month: 11 },
-      { key: '2027-01', label: 'Jan 27', year: 2027, month: 0 },
-      { key: '2027-02', label: 'Feb 27', year: 2027, month: 1 },
-      { key: '2027-03', label: 'Mar 27', year: 2027, month: 2 },
-      { key: '2027-04', label: 'Apr 27', year: 2027, month: 3 }
-    ];
-
-    function selectCalendarMonth(monthKey) {
-      appState.calMonth = monthKey;
-      renderCalendarView();
-    }
-
-    function jumpToDateFromCalendar(iso) {
-      appState.selectedDate = iso;
-      switchTab('today');
-    }
-
-    function renderCalendarView() {
-      document.getElementById('monthPills').innerHTML = MONTHS_META.map(m => {
-        const active = m.key === appState.calMonth;
-        return `
-          <button onclick="selectCalendarMonth('${m.key}')" class="month-pill ${active ? 'active' : ''}">
-            ${m.label}
-          </button>
-        `;
-      }).join('');
-
-      const meta = MONTHS_META.find(m => m.key === appState.calMonth) || MONTHS_META[1];
-      const firstDay = new Date(meta.year, meta.month, 1);
-      const lastDay = new Date(meta.year, meta.month + 1, 0);
-      const monthName = firstDay.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-      document.getElementById('calMonthTitle').textContent = monthName;
-
-      const startOffset = (firstDay.getDay() + 6) % 7;
-      let gridHtml = '';
-      for (let i = 0; i < startOffset; i++) {
-        gridHtml += `<div style="height:48px;"></div>`;
-      }
-
-      let workingCount = 0;
-      const eventsList = [];
-
-      for (let d = 1; d <= lastDay.getDate(); d++) {
-        const dateObj = new Date(meta.year, meta.month, d);
-        const iso = toISO(dateObj);
-        const info = CALENDAR_MAP[iso];
-        const isSelected = iso === appState.selectedDate;
-        const isToday = iso === DEFAULT_TODAY_ISO;
-
-        if (!info) {
-          gridHtml += `<div style="height:48px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--text-faint);opacity:0.4;">${d}</div>`;
-          continue;
-        }
-
-        if (info.isWorking) workingCount++;
-        if (info.note || (!info.isWorking && !info.reason.includes('Sunday') && !info.reason.includes('Saturday'))) {
-          eventsList.push({
-            dateStr: dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', weekday: 'short' }),
-            text: info.note || info.reason,
-            isHoliday: !info.isWorking
-          });
-        }
-        if (info.isSatSwap) {
-          eventsList.push({
-            dateStr: dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', weekday: 'short' }),
-            text: `Working Saturday → ${info.swapLabel}`,
-            isSwap: true
-          });
-        }
-
-        let dotColor = '';
-        if (info.isWorking) {
-          const rec = appState.records[iso] || {};
-          const statuses = Object.values(rec);
-          if (statuses.includes('absent')) dotColor = '#F43F5E';
-          else if (statuses.includes('attended')) dotColor = '#10B981';
-          else if (info.isSatSwap) dotColor = '#F59E0B';
-          else if (info.isMidTerm) dotColor = '#6366F1';
-        }
-
-        let cls = 'cal-cell';
-        if (!info.isWorking) cls += ' cal-off';
-        else if (info.isSatSwap) cls += ' cal-swap';
-        if (isToday) cls += ' cal-today';
-        else if (isSelected) cls += ' cal-selected';
-
-        gridHtml += `
-          <button onclick="jumpToDateFromCalendar('${iso}')" class="${cls}">
-            <span style="font-size:12px;font-weight:800;line-height:1;">${d}</span>
-            <span style="font-size:8px;font-weight:700;margin-top:2px;opacity:0.7;">
-              ${info.isWorking ? 'CD' + info.cd : (info.isExamStart ? 'EXAM' : 'OFF')}
-            </span>
-            <div style="height:6px;margin-top:2px;display:flex;align-items:center;">
-              ${dotColor ? `<span style="width:5px;height:5px;border-radius:50%;background:${dotColor};"></span>` : ''}
-            </div>
-          </button>
-        `;
-      }
-
-      document.getElementById('calendarGrid').innerHTML = gridHtml;
-      document.getElementById('calMonthStats').textContent = `${workingCount} Working Days`;
-
-      const eventsCard = document.getElementById('monthEventsCard');
-      if (eventsList.length === 0) {
-        eventsCard.innerHTML = `<p style="font-size:12px;color:var(--text-faint);text-align:center;">No special holidays or swaps this month.</p>`;
-      } else {
-        eventsCard.innerHTML = `
-          <h3 style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-faint);margin-bottom:8px;">Key Dates & Substitutions</h3>
-          <div style="display:flex;flex-direction:column;gap:8px;">
-            ${eventsList.map(ev => `
-              <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;font-size:12px;">
-                <span style="font-weight:700;flex-shrink:0;">${ev.dateStr}</span>
-                <span class="${ev.isHoliday ? 'text-rose' : ev.isSwap ? 'text-amber' : ''}" style="text-align:right;font-weight:600;color:${!ev.isHoliday && !ev.isSwap ? 'var(--text-muted)' : ''};">
-                  ${ev.text}
-                </span>
-              </div>
-            `).join('')}
-          </div>
-        `;
-      }
-    }
-
-    function renderPlannerView(analytics) {
-      analytics = analytics || computeStats();
-      const selectEl = document.getElementById('simCourseSelect');
-      const prevVal = selectEl.value;
-      selectEl.innerHTML = Object.values(COURSES).map(c => {
-        const stat = analytics.byCourse[c.code] || { pct: 100 };
-        return `<option value="${c.code}">${c.code} • ${c.short} (${stat.pct.toFixed(1)}%)</option>`;
-      }).join('');
-      if (prevVal && COURSES[prevVal]) selectEl.value = prevVal;
-
-      updateSimulator(analytics);
-
-      document.getElementById('quotaBreakdownList').innerHTML = Object.values(COURSES).map((c, idx) => {
-        const s = analytics.byCourse[c.code] || { totalSemesterHours: 0 };
-        const maxMiss = Math.floor(0.20 * s.totalSemesterHours);
-        const minReq = s.totalSemesterHours - maxMiss;
-        return `
-          <div style="padding:11px 0;display:flex;align-items:center;justify-content:space-between;font-size:12px;${idx > 0 ? 'border-top:1px solid var(--border);' : ''}">
-            <div>
-              <p style="font-weight:700;">${c.code} • ${c.short}</p>
-              <p style="font-size:11px;color:var(--text-faint);margin-top:2px;">Min ${minReq}/${s.totalSemesterHours} hrs • Max ${maxMiss} bunks</p>
-            </div>
-            <span class="pill pill-neutral" style="font-size:11px;">${s.totalSemesterHours}h</span>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function updateSimulator(cachedAnalytics) {
-      const analytics = cachedAnalytics || computeStats();
-      const code = document.getElementById('simCourseSelect').value || '26DS611';
-      const missHrs = parseInt(document.getElementById('simMissRange').value, 10) || 0;
-      document.getElementById('simMissVal').textContent = `${missHrs} hr${missHrs === 1 ? '' : 's'}`;
-
-      const s = analytics.byCourse[code];
-      const newConducted = s.conducted + missHrs;
-      const newPctIfMissedNow = newConducted > 0 ? (s.attended / newConducted) * 100 : 100;
-
-      const remAfterMiss = Math.max(0, s.remainingScheduledHours - missHrs);
-      const endSemAttended = s.attended + remAfterMiss;
-      const endSemPct = s.totalSemesterHours > 0 ? (endSemAttended / s.totalSemesterHours) * 100 : 100;
-
-      const isSafeNow = newPctIfMissedNow >= 80;
-      const isSafeSem = endSemPct >= 80;
-
-      document.getElementById('simResultBox').innerHTML = `
-        <div style="display:flex;align-items:center;justify-content:space-between;">
-          <span style="color:var(--text-muted);">Attendance after missing ${missHrs}h:</span>
-          <span class="${isSafeNow ? 'text-emerald' : 'text-rose'}" style="font-weight:900;font-size:14px;">
-            ${newPctIfMissedNow.toFixed(1)}%
-          </span>
-        </div>
-        <div style="display:flex;align-items:center;justify-content:space-between;">
-          <span style="color:var(--text-muted);">End-of-Sem Projection:</span>
-          <span class="${isSafeSem ? 'text-emerald' : 'text-rose'}" style="font-weight:900;font-size:14px;">
-            ${endSemPct.toFixed(1)}%
-          </span>
-        </div>
-        <p class="${isSafeNow ? 'text-emerald' : 'text-rose'}" style="font-size:11px;font-weight:700;padding-top:2px;">
-          ${isSafeNow
-            ? '✓ Safe — stays at or above the 80% threshold.'
-            : '⚠ Caution — drops current attendance below 80%.'}
-        </p>
-      `;
-    }
-
-    function renderAll() {
-      const analytics = computeStats();
-      renderTodayView(analytics);
-      renderCoursesView(analytics);
-      renderCalendarView();
-      renderPlannerView(analytics);
-    }
-
-    /**
-     * ============================================================================
-     * 7. NAVIGATION, DATE CONTROLS, THEME, BACKUP & MODALS
-     * ============================================================================
-     */
-    function switchTab(tabName) {
-      appState.activeTab = tabName;
-      const tabs = ['today', 'courses', 'calendar', 'planner'];
-      const titles = { today: 'Today', courses: 'Courses', calendar: 'Calendar', planner: 'Planner' };
-      document.getElementById('headerTitle').textContent = titles[tabName];
-
-      for (const t of tabs) {
-        const viewEl = document.getElementById(`view-${t}`);
-        const btnEl = document.getElementById(`tab-${t}`);
-        if (t === tabName) {
-          viewEl.classList.remove('hidden');
-          btnEl.classList.add('active');
-        } else {
-          viewEl.classList.add('hidden');
-          btnEl.classList.remove('active');
-        }
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function shiftDate(deltaDays) {
-      const d = parseISO(appState.selectedDate);
-      d.setDate(d.getDate() + deltaDays);
-      const nextIso = toISO(d);
-      if (nextIso < SEM_START_ISO || nextIso > END_SEM_EXAM_ISO) {
-        showToast('Semester boundary reached');
-        return;
-      }
-      appState.selectedDate = nextIso;
-      appState.calMonth = nextIso.slice(0, 7);
-      renderAll();
-    }
-
-    function onDatePick(val) {
-      if (!val) return;
-      if (val < SEM_START_ISO) val = SEM_START_ISO;
-      if (val > END_SEM_EXAM_ISO) val = END_SEM_EXAM_ISO;
-      appState.selectedDate = val;
-      appState.calMonth = val.slice(0, 7);
-      renderAll();
-    }
-
-    function goToToday() {
-      appState.selectedDate = DEFAULT_TODAY_ISO;
-      appState.calMonth = DEFAULT_TODAY_ISO.slice(0, 7);
-      renderAll();
-      showToast('Tue, Dec 8, 2026 (CD 8)');
-    }
-
-    function updateThemeIcons(isDark) {
-      document.getElementById('iconSun').classList.toggle('hidden', !isDark);
-      document.getElementById('iconMoon').classList.toggle('hidden', isDark);
-    }
-
-    function toggleTheme() {
-      const isDark = document.documentElement.classList.toggle('dark');
-      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
-      updateThemeIcons(isDark);
-    }
-
-    function initTheme() {
-      const saved = localStorage.getItem(THEME_KEY);
-      const isDark = saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
-      if (isDark) document.documentElement.classList.add('dark');
-      updateThemeIcons(isDark);
-    }
-
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      toast.textContent = msg;
-      toast.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => {
-        toast.classList.add('hidden');
-      }, 2200);
-    }
-
-    function openInstallModal() {
-      const modal = document.getElementById('customModal');
-      document.getElementById('modalContent').innerHTML = `
-        <div style="display:flex;flex-direction:column;gap:10px;">
-          <div class="ds-logo" style="width:44px;height:44px;font-size:14px;">DS</div>
-          <h3 style="font-size:18px;font-weight:800;">Add to iPhone Home Screen</h3>
-          <p style="font-size:12px;color:var(--text-muted);line-height:1.5;">
-            Works 100% offline once pinned to your Home Screen:
-          </p>
-          <ol style="font-size:12px;color:var(--text);line-height:1.7;padding-left:18px;">
-            <li>Open this URL in <strong>Safari</strong> on iPhone.</li>
-            <li>Tap the <strong>Share</strong> icon in the toolbar.</li>
-            <li>Tap <strong>Add to Home Screen</strong> with <strong>Open as Web App</strong> On.</li>
-          </ol>
-        </div>
-      `;
-      document.getElementById('modalActions').innerHTML = `
-        <button onclick="closeModal()" style="width:100%;padding:12px;border-radius:16px;background:var(--text);color:var(--bg);font-size:12px;font-weight:800;">Done</button>
-      `;
-      modal.classList.remove('hidden');
-    }
-
-    function confirmResetModal() {
-      const modal = document.getElementById('customModal');
-      document.getElementById('modalContent').innerHTML = `
-        <div style="display:flex;flex-direction:column;gap:8px;">
-          <h3 class="text-rose" style="font-size:18px;font-weight:800;">Reset Attendance Data?</h3>
-          <p style="font-size:12px;color:var(--text-muted);line-height:1.5;">
-            This restores default attendance (Nov 30 – Dec 7 marked as Attended) and erases custom edits.
-          </p>
-        </div>
-      `;
-      document.getElementById('modalActions').innerHTML = `
-        <button onclick="closeModal()" class="btn-pill-secondary">Cancel</button>
-        <button onclick="executeReset()" style="padding:8px 16px;border-radius:999px;background:#E11D48;color:#FFF;font-size:12px;font-weight:800;">Reset</button>
-      `;
-      modal.classList.remove('hidden');
-    }
-
-    function executeReset() {
-      appState.records = getDefaultSeededRecords();
-      saveState();
-      closeModal();
-      renderAll();
-      showToast('Attendance reset to default');
-    }
-
-    function closeModal() {
-      document.getElementById('customModal').classList.add('hidden');
-    }
-
-    function exportJSON() {
-      const payload = {
-        app: 'MTech_DS_Sem2_Attendance_2026_27',
-        exportedAt: new Date().toISOString(),
-        records: appState.records
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `MTech-DS-Attendance-${appState.selectedDate}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('JSON Backup Downloaded');
-    }
-
-    function importJSON(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (parsed && typeof parsed.records === 'object') {
-            appState.records = parsed.records;
-            saveState();
-            renderAll();
-            showToast('Backup Imported ✓');
-          } else {
-            showToast('Invalid JSON backup file');
-          }
-        } catch (err) {
-          showToast('Error reading JSON file');
-        }
-      };
-      reader.readAsText(file);
-      event.target.value = '';
-    }
-
-    function checkSafariBanner() {
-      const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
-      const dismissed = localStorage.getItem('mtech_ds_banner_dismissed') === '1';
-      if (!isStandalone && !dismissed) {
-        document.getElementById('safariBanner').classList.remove('hidden');
-      }
-    }
-
-    function dismissSafariBanner() {
-      localStorage.setItem('mtech_ds_banner_dismissed', '1');
-      document.getElementById('safariBanner').classList.add('hidden');
-    }
-
-    // Boot Application
+<!-- ... existing code ... -->
+    // Boot Application & Auto-Sync Daily Date Changes
     window.addEventListener('DOMContentLoaded', () => {
       initTheme();
       loadState();
       checkSafariBanner();
       switchTab('today');
       renderAll();
+      scheduleMidnightRollover();
+    });
+
+    // Automatically advance to the new day when reopening/resuming the iPhone Home Screen app
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        syncLiveDateIfChanged(false);
+      }
+    });
+
+    window.addEventListener('focus', () => {
+      syncLiveDateIfChanged(false);
     });
   </script>
 </body>
