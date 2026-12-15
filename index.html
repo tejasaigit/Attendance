@@ -9,8 +9,8 @@
   <meta name="theme-color" content="#F4F5F8" id="themeColorMeta" />
   <title>M.Tech DS • Attendance Tracker</title>
 
-  <!-- Inline SVG App Icon & Manifest for iOS PWA -->
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366F1'/%3E%3Cstop offset='100%25' stop-color='%234F46E5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='42' fill='url(%23g)'/%3E%3Ccircle cx='90' cy='90' r='52' fill='none' stroke='rgba(255,255,255,0.22)' stroke-width='12'/%3E%3Cpath d='M90 38 A52 52 0 1 1 43 113' fill='none' stroke='%2334D399' stroke-width='12' stroke-linecap='round'/%3E%3Ctext x='90' y='98' font-family='-apple-system,BlinkMacSystemFont,sans-serif' font-size='32' font-weight='800' fill='%23FFFFFF' text-anchor='middle'%3E80%25%3C/text%3E%3C/svg%3E" />
+  <!-- Artistic "A" SVG App Icon for iOS Home Screen -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230F172A'/%3E%3Cstop offset='55%25' stop-color='%231E1B4B'/%3E%3Cstop offset='100%25' stop-color='%23312E81'/%3E%3C/linearGradient%3E%3ClinearGradient id='aGrad' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2338BDF8'/%3E%3Cstop offset='50%25' stop-color='%23818CF8'/%3E%3Cstop offset='100%25' stop-color='%23F472B6'/%3E%3C/linearGradient%3E%3ClinearGradient id='barGrad' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0%25' stop-color='%2334D399'/%3E%3Cstop offset='100%25' stop-color='%2338BDF8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='42' fill='url(%23bg)'/%3E%3Ccircle cx='90' cy='90' r='68' fill='none' stroke='rgba(255,255,255,0.08)' stroke-width='2'/%3E%3Cpath d='M90 34 L138 142 L116 142 L90 80 L64 142 L42 142 Z' fill='url(%23aGrad)'/%3E%3Cpath d='M63 114 Q90 96 117 114' fill='none' stroke='url(%23barGrad)' stroke-width='11' stroke-linecap='round'/%3E%3Ccircle cx='90' cy='34' r='6' fill='%2334D399'/%3E%3C/svg%3E" />
 
   <style>
     :root {
@@ -610,9 +610,21 @@
   <header class="top-header">
     <div class="header-inner">
       <div class="brand-row">
-        <div class="brand-icon">DS</div>
+        <div class="brand-icon" style="background:linear-gradient(135deg,#0F172A,#312E81);padding:5px;">
+          <svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true">
+            <defs>
+              <linearGradient id="hdrAGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#38BDF8"/>
+                <stop offset="50%" stop-color="#818CF8"/>
+                <stop offset="100%" stop-color="#F472B6"/>
+              </linearGradient>
+            </defs>
+            <path d="M32 8 L54 54 L43 54 L32 29 L21 54 L10 54 Z" fill="url(#hdrAGrad)"/>
+            <path d="M20 42 Q32 34 44 42" fill="none" stroke="#34D399" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+        </div>
         <div>
-          <div class="brand-title">M.Tech DS Attendance</div>
+          <div class="brand-title">Attendance</div>
           <div class="brand-sub">Even Sem 2026–27 • 80% Target</div>
         </div>
       </div>
@@ -726,6 +738,17 @@
       </div>
 
       <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+          <div>
+            <h3 style="font-size:15px;font-weight:800;">Edit Exact Timetable & Subjects</h3>
+            <p style="font-size:11px;color:var(--text-muted);">Customize your exact course codes, names, and daily slots</p>
+          </div>
+          <button onclick="resetTimetableToDefault()" class="chip-btn" style="color:var(--rose);">Reset TT</button>
+        </div>
+        <div id="timetableEditorList" style="display:flex;flex-direction:column;gap:10px;margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
         <h3 style="font-size:15px;font-weight:800;">Offline Data Backup</h3>
         <p style="font-size:11px;color:var(--text-muted);margin-top:3px;">All attendance records are saved locally on your iPhone.</p>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
@@ -805,77 +828,78 @@
     // =========================================================================
     const SEM_START_ISO = '2026-11-30';
     const SEM_END_ISO = '2027-04-17';
-    const STORAGE_KEY = 'amrita_mtech_ds_attendance_v4';
+    const STORAGE_KEY = 'amrita_mtech_ds_attendance_v6';
+    const TT_STORAGE_KEY = 'amrita_mtech_ds_custom_tt_v6';
 
-    const COURSES = {
-      '23DS602': {
-        code: '23DS602',
-        short: 'Computational Intelligence',
-        name: 'Computational Intelligence',
-        faculty: 'Dr. S. Padmavathi',
+    const DEFAULT_COURSES = {
+      '26DS611': {
+        code: '26DS611',
+        short: 'Deep Learning',
+        name: 'Deep Learning',
+        faculty: 'Dr. Sowmya V',
         accentHex: '#6366F1',
         pillStyle: 'background:rgba(99,102,241,0.14);color:#6366F1;',
         isCir: false
       },
-      '23DS603': {
-        code: '23DS603',
-        short: 'Data Visualization',
-        name: 'Data Visualization',
-        faculty: 'Dr. M. Senthil Kumar',
+      '26DS634': {
+        code: '26DS634',
+        short: 'Text Mining & Analytics',
+        name: 'Text Mining and Analytics',
+        faculty: 'Dr. Premjith B',
         accentHex: '#0EA5E9',
         pillStyle: 'background:rgba(14,165,233,0.14);color:#0284C7;',
         isCir: false
       },
-      '23DS604': {
-        code: '23DS604',
-        short: 'Big Data Frameworks',
-        name: 'Big Data Frameworks',
-        faculty: 'Dr. R. Aarthi',
+      '26DS632': {
+        code: '26DS632',
+        short: 'Statistical Modeling & PGM',
+        name: 'Statistical Modeling & PGM',
+        faculty: 'Dr. Biswajit Das',
         accentHex: '#10B981',
         pillStyle: 'background:rgba(16,185,129,0.14);color:#059669;',
         isCir: false
       },
-      '23DS605': {
-        code: '23DS605',
-        short: 'Deep Learning',
-        name: 'Deep Learning',
-        faculty: 'Dr. K. P. Soman',
+      '26DS637': {
+        code: '26DS637',
+        short: 'Multimodal AI',
+        name: 'Multimodal Artificial Intelligence',
+        faculty: 'Dr. Premjith B',
         accentHex: '#8B5CF6',
         pillStyle: 'background:rgba(139,92,246,0.14);color:#7C3AED;',
         isCir: false
       },
-      '23DS634': {
-        code: '23DS634',
-        short: 'NLP (Elective I)',
-        name: 'Natural Language Processing',
-        faculty: 'Dr. B. Premjith',
+      '26DS742': {
+        code: '26DS742',
+        short: 'Reinforcement Learning',
+        name: 'Reinforcement Learning',
+        faculty: 'Dr. Biswajit Das',
         accentHex: '#F59E0B',
         pillStyle: 'background:rgba(245,158,11,0.15);color:#D97706;',
         isCir: false
       },
-      '23DS644': {
-        code: '23DS644',
-        short: 'Generative AI (Elective II)',
-        name: 'Generative AI',
-        faculty: 'Dr. V. Sowmya',
-        accentHex: '#14B8A6',
-        pillStyle: 'background:rgba(20,184,166,0.14);color:#0D9488;',
-        isCir: false
-      },
-      '23DS683': {
-        code: '23DS683',
-        short: 'Data Visualization Lab',
-        name: 'Data Visualization Lab',
-        faculty: 'Dr. M. Senthil Kumar',
+      '26DS736': {
+        code: '26DS736',
+        short: 'DL for Visual Recognition',
+        name: 'Deep Learning for Visual Recognition',
+        faculty: 'Dr. Sowmya V',
         accentHex: '#3B82F6',
         pillStyle: 'background:rgba(59,130,246,0.14);color:#2563EB;',
+        isCir: false
+      },
+      '26CUL500': {
+        code: '26CUL500',
+        short: 'IAM Meditation',
+        name: 'IAM Meditation',
+        faculty: 'Dr. Geetha P',
+        accentHex: '#14B8A6',
+        pillStyle: 'background:rgba(20,184,166,0.14);color:#0D9488;',
         isCir: false
       },
       'CIR-S1': {
         code: 'CIR • 1',
         short: 'CIR Session 1 (10:45–11:35)',
-        name: 'CIR Session 1 • Quantitative / Verbal',
-        faculty: 'Corporate & Industry Relations (Slot S4)',
+        name: 'CIR Session 1',
+        faculty: 'Monday Slot 4',
         accentHex: '#EC4899',
         pillStyle: 'background:rgba(236,72,153,0.14);color:#DB2777;',
         isCir: true
@@ -883,8 +907,8 @@
       'CIR-S2': {
         code: 'CIR • 2',
         short: 'CIR Session 2 (11:35–12:25)',
-        name: 'CIR Session 2 • Logical / Technical',
-        faculty: 'Corporate & Industry Relations (Slot S5)',
+        name: 'CIR Session 2',
+        faculty: 'Monday Slot 5',
         accentHex: '#F43F5E',
         pillStyle: 'background:rgba(244,63,94,0.14);color:#E11D48;',
         isCir: true
@@ -892,31 +916,26 @@
       'CIR-S3': {
         code: 'CIR • 3',
         short: 'CIR Session 3 (12:25–01:15)',
-        name: 'CIR Session 3 • Soft Skills / Mock',
-        faculty: 'Corporate & Industry Relations (Slot S6)',
+        name: 'CIR Session 3',
+        faculty: 'Monday Slot 6',
         accentHex: '#D946EF',
         pillStyle: 'background:rgba(217,70,239,0.14);color:#C026D3;',
         isCir: true
       }
     };
 
-    const CORE_COURSE_CODES = ['23DS602', '23DS603', '23DS604', '23DS605', '23DS634', '23DS644', '23DS683'];
-    const CIR_COURSE_CODES = ['CIR-S1', 'CIR-S2', 'CIR-S3'];
-    const ALL_COURSE_CODES = [...CORE_COURSE_CODES, ...CIR_COURSE_CODES];
-
-    // Weekly Timetable (Mon-Fri; Saturdays map dynamically when working)
-    const WEEKLY_TIMETABLE = {
+    const DEFAULT_WEEKLY_TIMETABLE = {
       1: {
         dayName: 'Monday',
-        nonCreditNote: 'Afternoon: Self-Study / Library / Research Slot',
+        nonCreditNote: 'Room D 105 (AB4) • Advisor: Dr. Mithun Kumar Kar • Evaluation slots excluded',
         blocks: [
           {
             id: 'MON_B1',
-            courseCode: '23DS602',
+            courseCode: '26DS611',
             timeRange: '08:50 – 10:30',
             slots: [
-              { slotId: 'S1', label: '08:50 – 09:40' },
-              { slotId: 'S2', label: '09:40 – 10:30' }
+              { slotId: 'S2', label: '08:50 – 09:40' },
+              { slotId: 'S3', label: '09:40 – 10:30' }
             ]
           },
           {
@@ -939,122 +958,136 @@
             timeRange: '12:25 – 01:15',
             isCirDedicated: true,
             slots: [{ slotId: 'S6', label: '12:25 – 01:15' }]
+          },
+          {
+            id: 'MON_B2',
+            courseCode: '26DS736',
+            timeRange: '02:05 – 03:45',
+            slots: [
+              { slotId: 'S8', label: '02:05 – 02:55' },
+              { slotId: 'S9', label: '02:55 – 03:45' }
+            ]
           }
         ]
       },
       2: {
         dayName: 'Tuesday',
-        nonCreditNote: '03:55 – 04:45: Mentoring / Club Activity',
+        nonCreditNote: 'Room D 105 (AB4) • Evaluation slots excluded',
         blocks: [
           {
             id: 'TUE_B1',
-            courseCode: '23DS604',
+            courseCode: '26DS634',
             timeRange: '08:50 – 10:30',
             slots: [
-              { slotId: 'S1', label: '08:50 – 09:40' },
-              { slotId: 'S2', label: '09:40 – 10:30' }
+              { slotId: 'S2', label: '08:50 – 09:40' },
+              { slotId: 'S3', label: '09:40 – 10:30' }
             ]
           },
           {
             id: 'TUE_B2',
-            courseCode: '23DS605',
-            timeRange: '10:45 – 12:25',
+            courseCode: '26DS632',
+            timeRange: '10:45 – 01:15',
             slots: [
               { slotId: 'S4', label: '10:45 – 11:35' },
-              { slotId: 'S5', label: '11:35 – 12:25' }
+              { slotId: 'S5', label: '11:35 – 12:25' },
+              { slotId: 'S6', label: '12:25 – 01:15' }
             ]
           },
           {
             id: 'TUE_B3',
-            courseCode: '23DS634',
-            timeRange: '02:05 – 03:45',
+            courseCode: '26DS736',
+            timeRange: '02:05 – 04:35',
             slots: [
-              { slotId: 'S7', label: '02:05 – 02:55' },
-              { slotId: 'S8', label: '02:55 – 03:45' }
+              { slotId: 'S8', label: '02:05 – 02:55' },
+              { slotId: 'S9', label: '02:55 – 03:45' },
+              { slotId: 'S10', label: '03:45 – 04:35' }
             ]
           }
         ]
       },
       3: {
         dayName: 'Wednesday',
-        nonCreditNote: '03:55 – 04:45: Colloquium / Research Seminar',
+        nonCreditNote: 'Room D 105 (AB4) • Evaluation slots excluded',
         blocks: [
           {
             id: 'WED_B1',
-            courseCode: '23DS603',
+            courseCode: '26DS632',
             timeRange: '08:50 – 10:30',
             slots: [
-              { slotId: 'S1', label: '08:50 – 09:40' },
-              { slotId: 'S2', label: '09:40 – 10:30' }
+              { slotId: 'S2', label: '08:50 – 09:40' },
+              { slotId: 'S3', label: '09:40 – 10:30' }
             ]
           },
           {
             id: 'WED_B2',
-            courseCode: '23DS644',
-            timeRange: '10:45 – 12:25',
+            courseCode: '26CUL500',
+            timeRange: '10:45 – 11:35',
             slots: [
-              { slotId: 'S4', label: '10:45 – 11:35' },
-              { slotId: 'S5', label: '11:35 – 12:25' }
+              { slotId: 'S4', label: '10:45 – 11:35' }
             ]
           },
           {
             id: 'WED_B3',
-            courseCode: '23DS683',
-            timeRange: '02:05 – 03:45',
+            courseCode: '26DS637',
+            timeRange: '02:05 – 04:35',
             slots: [
-              { slotId: 'S7', label: '02:05 – 02:55' },
-              { slotId: 'S8', label: '02:55 – 03:45' }
+              { slotId: 'S8', label: '02:05 – 02:55' },
+              { slotId: 'S9', label: '02:55 – 03:45' },
+              { slotId: 'S10', label: '03:45 – 04:35' }
             ]
           }
         ]
       },
       4: {
         dayName: 'Thursday',
-        nonCreditNote: '03:55 – 04:45: Project / Thesis Consultation',
+        nonCreditNote: 'Room D 105 (AB4) • Evaluation slots excluded',
         blocks: [
           {
             id: 'THU_B1',
-            courseCode: '23DS605',
+            courseCode: '26DS742',
             timeRange: '08:50 – 10:30',
             slots: [
-              { slotId: 'S1', label: '08:50 – 09:40' },
-              { slotId: 'S2', label: '09:40 – 10:30' }
+              { slotId: 'S2', label: '08:50 – 09:40' },
+              { slotId: 'S3', label: '09:40 – 10:30' }
             ]
           },
           {
             id: 'THU_B2',
-            courseCode: '23DS602',
-            timeRange: '10:45 – 12:25',
+            courseCode: '26DS634',
+            timeRange: '10:45 – 01:15',
             slots: [
               { slotId: 'S4', label: '10:45 – 11:35' },
-              { slotId: 'S5', label: '11:35 – 12:25' }
+              { slotId: 'S5', label: '11:35 – 12:25' },
+              { slotId: 'S6', label: '12:25 – 01:15' }
             ]
           },
           {
             id: 'THU_B3',
-            courseCode: '23DS644',
-            timeRange: '02:05 – 02:55',
+            courseCode: '26DS611',
+            timeRange: '02:05 – 03:45',
             slots: [
-              { slotId: 'S7', label: '02:05 – 02:55' }
+              { slotId: 'S8', label: '02:05 – 02:55' },
+              { slotId: 'S9', label: '02:55 – 03:45' }
             ]
           }
         ]
       },
       5: {
         dayName: 'Friday',
-        nonCreditNote: '03:55 – 04:45: Department Assembly / Forum',
+        nonCreditNote: 'Room D 105 (AB4) • Evaluation slots excluded',
         blocks: [
           {
             id: 'FRI_B1',
-            courseCode: '23DS634',
-            timeRange: '08:50 – 09:40',
+            courseCode: '26DS637',
+            timeRange: '08:50 – 10:30',
             slots: [
-              { slotId: 'S1', label: '08:50 – 09:40' }
+              { slotId: 'S2', label: '08:50 – 09:40' },
+              { slotId: 'S3', label: '09:40 – 10:30' }
             ]
           },
           {
             id: 'FRI_B2',
-            courseCode: '23DS604',
+            courseCode: '26DS611',
             timeRange: '10:45 – 12:25',
             slots: [
               { slotId: 'S4', label: '10:45 – 11:35' },
@@ -1063,43 +1096,62 @@
           },
           {
             id: 'FRI_B3',
-            courseCode: '23DS603',
-            timeRange: '02:05 – 02:55',
+            courseCode: '26DS742',
+            timeRange: '02:05 – 04:35',
             slots: [
-              { slotId: 'S7', label: '02:05 – 02:55' }
+              { slotId: 'S8', label: '02:05 – 02:55' },
+              { slotId: 'S9', label: '02:55 – 03:45' },
+              { slotId: 'S10', label: '03:45 – 04:35' }
             ]
           }
         ]
       }
     };
 
-    const NON_WORKING_DATES = {
-      '2026-12-25': 'Christmas Holiday',
-      '2027-01-01': 'New Year Holiday',
-      '2027-01-14': 'Bhogi / Pongal Break',
-      '2027-01-15': 'Thai Pongal',
-      '2027-01-16': 'Thiruvalluvar Day',
-      '2027-01-26': 'Republic Day',
-      '2027-02-26': 'Maha Shivaratri',
-      '2027-03-19': 'Anokha / Tech Fest Holiday',
-      '2027-03-26': 'Good Friday',
-      '2027-03-31': 'Id-ul-Fitr',
-      '2027-04-14': 'Tamil New Year / Vishu'
-    };
+    let COURSES = JSON.parse(JSON.stringify(DEFAULT_COURSES));
+    let WEEKLY_TIMETABLE = JSON.parse(JSON.stringify(DEFAULT_WEEKLY_TIMETABLE));
+    let CORE_COURSE_CODES = Object.keys(COURSES).filter(k => !COURSES[k].isCir);
+    let CIR_COURSE_CODES = Object.keys(COURSES).filter(k => COURSES[k].isCir);
+    let ALL_COURSE_CODES = [...CORE_COURSE_CODES, ...CIR_COURSE_CODES];
 
-    const WORKING_SATURDAYS = {
-      '2026-12-12': { ttDay: 1, label: 'Follows Monday TT' },
-      '2027-01-09': { ttDay: 2, label: 'Follows Tuesday TT' },
-      '2027-02-06': { ttDay: 3, label: 'Follows Wednesday TT' },
-      '2027-02-20': { ttDay: 4, label: 'Follows Thursday TT' },
-      '2027-03-13': { ttDay: 5, label: 'Follows Friday TT' },
-      '2027-04-03': { ttDay: 1, label: 'Follows Monday TT' }
-    };
+    function syncCourseListsFromTimetable() {
+      const usedCodes = new Set();
+      Object.values(WEEKLY_TIMETABLE).forEach(day => {
+        day.blocks.forEach(b => usedCodes.add(b.courseCode));
+      });
+      CORE_COURSE_CODES = Object.keys(COURSES).filter(k => usedCodes.has(k) && !COURSES[k].isCir);
+      CIR_COURSE_CODES = Object.keys(COURSES).filter(k => usedCodes.has(k) && COURSES[k].isCir);
+      ALL_COURSE_CODES = [...CORE_COURSE_CODES, ...CIR_COURSE_CODES];
+    }
 
-    const MID_TERM_DATES = new Set([
-      '2027-02-08', '2027-02-09', '2027-02-10', '2027-02-11', '2027-02-12'
-    ]);
+    function loadCustomTimetable() {
+      try {
+        const raw = localStorage.getItem(TT_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.courses && parsed.timetable) {
+            COURSES = parsed.courses;
+            WEEKLY_TIMETABLE = parsed.timetable;
+          }
+        }
+      } catch (e) {}
+      syncCourseListsFromTimetable();
+    }
 
+    function saveCustomTimetable() {
+      try {
+        localStorage.setItem(TT_STORAGE_KEY, JSON.stringify({
+          courses: COURSES,
+          timetable: WEEKLY_TIMETABLE
+        }));
+      } catch (e) {}
+      syncCourseListsFromTimetable();
+      renderAll();
+    }
+
+    // =========================================================================
+    // 3. DATE HELPERS, 90-DAY ACADEMIC CALENDAR & APP STATE
+    // =========================================================================
     function parseISO(iso) {
       const [y, m, d] = iso.split('-').map(Number);
       return new Date(y, m - 1, d);
@@ -1114,119 +1166,100 @@
 
     function getDeviceTodayISO() {
       const now = new Date();
-      const todayIso = toISO(now);
-      if (todayIso < SEM_START_ISO) return SEM_START_ISO;
-      if (todayIso > SEM_END_ISO) return SEM_END_ISO;
-      return todayIso;
+      const iso = toISO(now);
+      if (iso < SEM_START_ISO) return SEM_START_ISO;
+      if (iso > SEM_END_ISO) return SEM_END_ISO;
+      return iso;
     }
 
-    // Build 90-day Semester Calendar Map
-    const CALENDAR_MAP = {};
-    const ALL_SEM_DATES = [];
-    (function buildSemesterCalendar() {
-      let cur = parseISO(SEM_START_ISO);
-      const end = parseISO(SEM_END_ISO);
-      let cdCounter = 0;
-
-      while (cur <= end) {
-        const iso = toISO(cur);
-        const dow = cur.getDay(); // 0=Sun, 6=Sat
-        ALL_SEM_DATES.push(iso);
-
-        if (dow === 0) {
-          CALENDAR_MAP[iso] = { iso, isWorking: false, reason: 'Sunday' };
-        } else if (NON_WORKING_DATES[iso]) {
-          CALENDAR_MAP[iso] = { iso, isWorking: false, reason: NON_WORKING_DATES[iso] };
-        } else if (dow === 6) {
-          if (WORKING_SATURDAYS[iso]) {
-            cdCounter++;
-            CALENDAR_MAP[iso] = {
-              iso,
-              isWorking: true,
-              cd: cdCounter,
-              ttDay: WORKING_SATURDAYS[iso].ttDay,
-              isSatSwap: true,
-              swapLabel: WORKING_SATURDAYS[iso].label,
-              isMidTerm: MID_TERM_DATES.has(iso)
-            };
-          } else {
-            CALENDAR_MAP[iso] = { iso, isWorking: false, reason: 'Weekend (Saturday)' };
-          }
-        } else {
-          cdCounter++;
-          CALENDAR_MAP[iso] = {
-            iso,
-            isWorking: true,
-            cd: cdCounter,
-            ttDay: dow,
-            isSatSwap: false,
-            isMidTerm: MID_TERM_DATES.has(iso),
-            note: iso === SEM_START_ISO ? 'Semester Begins' : (iso === SEM_END_ISO ? 'Last Working Day' : '')
-          };
-        }
-
-        cur = new Date(cur.getFullYear(), cur.getMonth(), cur.getDate() + 1);
-      }
-    })();
-
-    // =========================================================================
-    // 3. STATE MANAGEMENT & AUTOMATIC DAILY DATE ROLLOVER
-    // =========================================================================
-    const DEFAULT_TODAY_ISO = getDeviceTodayISO();
-    let lastKnownTodayISO = DEFAULT_TODAY_ISO;
-
-    let appState = {
-      records: {},
-      selectedDate: DEFAULT_TODAY_ISO,
-      activeTab: 'today',
-      calMonth: DEFAULT_TODAY_ISO.slice(0, 7)
-    };
-
+    let lastKnownTodayISO = getDeviceTodayISO();
     let simSkips = {};
 
-    function getDefaultSeededRecords() {
-      const seed = {};
-      const liveToday = getDeviceTodayISO();
-      for (const iso of ALL_SEM_DATES) {
-        if (iso >= liveToday) break;
-        const info = CALENDAR_MAP[iso];
-        if (!info || !info.isWorking) continue;
-        const tt = WEEKLY_TIMETABLE[info.ttDay];
-        seed[iso] = {};
-        for (const block of tt.blocks) {
-          for (const slot of block.slots) {
-            seed[iso][`${block.id}_${slot.slotId}`] = 'attended';
-          }
-        }
-      }
-      return seed;
-    }
+    const appState = {
+      records: {},
+      selectedDate: lastKnownTodayISO,
+      activeTab: 'today',
+      calMonth: lastKnownTodayISO.slice(0, 7)
+    };
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed.records === 'object') {
-            appState.records = parsed.records;
+    const NON_WORKING_DATES = {
+      '2026-12-25': { reason: 'Holiday', note: 'Christmas' },
+      '2027-01-01': { reason: 'Holiday', note: 'New Year Day' },
+      '2027-01-14': { reason: 'Holiday', note: 'Pongal / Makar Sankranti' },
+      '2027-01-15': { reason: 'Holiday', note: 'Thiruvalluvar Day' },
+      '2027-01-26': { reason: 'Holiday', note: 'Republic Day' },
+      '2027-03-08': { reason: 'Holiday', note: 'Maha Shivaratri' },
+      '2027-03-29': { reason: 'Holiday', note: 'Holi' },
+      '2027-04-02': { reason: 'Holiday', note: 'Good Friday' },
+      '2027-04-14': { reason: 'Holiday', note: 'Tamil New Year / Ambedkar Jayanti' }
+    };
+
+    const SATURDAY_SWAPS = {
+      '2026-12-12': { ttDay: 1, label: 'Follows Mon TT' },
+      '2027-01-09': { ttDay: 2, label: 'Follows Tue TT' },
+      '2027-02-06': { ttDay: 3, label: 'Follows Wed TT' },
+      '2027-03-06': { ttDay: 4, label: 'Follows Thu TT' },
+      '2027-04-03': { ttDay: 5, label: 'Follows Fri TT' }
+    };
+
+    function buildAcademicCalendar() {
+      const map = {};
+      const start = parseISO(SEM_START_ISO);
+      const end = parseISO(SEM_END_ISO);
+      let cd = 0;
+
+      for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+        const iso = toISO(d);
+        const dow = d.getDay(); // 0 = Sun, 1..5 = Mon..Fri, 6 = Sat
+
+        if (NON_WORKING_DATES[iso]) {
+          map[iso] = {
+            isWorking: false,
+            reason: NON_WORKING_DATES[iso].reason,
+            note: NON_WORKING_DATES[iso].note
+          };
+          continue;
+        }
+
+        if (dow === 0) {
+          map[iso] = { isWorking: false, reason: 'Sunday', note: 'Weekend Break' };
+          continue;
+        }
+
+        if (dow === 6) {
+          if (SATURDAY_SWAPS[iso] && cd < 90) {
+            cd++;
+            map[iso] = {
+              isWorking: true,
+              cd,
+              ttDay: SATURDAY_SWAPS[iso].ttDay,
+              isSatSwap: true,
+              swapLabel: SATURDAY_SWAPS[iso].label,
+              isMidTerm: iso >= '2027-02-01' && iso <= '2027-02-06'
+            };
+          } else {
+            map[iso] = { isWorking: false, reason: 'Saturday', note: 'Weekend Break' };
           }
+          continue;
+        }
+
+        if (cd < 90) {
+          cd++;
+          map[iso] = {
+            isWorking: true,
+            cd,
+            ttDay: dow,
+            isSatSwap: false,
+            isMidTerm: iso >= '2027-02-01' && iso <= '2027-02-06'
+          };
         } else {
-          appState.records = getDefaultSeededRecords();
-          saveState();
+          map[iso] = { isWorking: false, reason: 'Study Leave', note: 'End-Semester Exam Prep' };
         }
-      } catch (e) {
-        appState.records = getDefaultSeededRecords();
       }
-      const liveToday = getDeviceTodayISO();
-      appState.selectedDate = liveToday;
-      appState.calMonth = liveToday.slice(0, 7);
+      return map;
     }
 
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({ records: appState.records }));
-      } catch (e) {}
-    }
+    const CALENDAR_MAP = buildAcademicCalendar();
 
     function syncLiveDateIfChanged(forceJump = false) {
       const currentToday = getDeviceTodayISO();
@@ -1243,102 +1276,51 @@
       const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 2);
       const msUntilMidnight = Math.max(1000, nextMidnight.getTime() - now.getTime());
       setTimeout(() => {
-        syncLiveDateIfChanged(true);
+        syncLiveDateIfChanged(false);
         scheduleMidnightRollover();
       }, msUntilMidnight);
     }
 
-    // =========================================================================
-    // 4. ATTENDANCE ANALYTICS ENGINE (80% THRESHOLD)
-    // =========================================================================
-    function computeStats() {
-      const byCourse = {};
-      for (const code of ALL_COURSE_CODES) {
-        byCourse[code] = {
-          attended: 0,
-          absent: 0,
-          cancelled: 0,
-          conducted: 0,
-          totalSemesterHours: 0,
-          remainingScheduledHours: 0,
-          pct: 100,
-          currentSafeBunks: 0,
-          neededToRecover: 0
-        };
-      }
-
-      let totAtt = 0;
-      let totCond = 0;
-
-      for (const iso of ALL_SEM_DATES) {
-        const info = CALENDAR_MAP[iso];
-        if (!info || !info.isWorking) continue;
+    function getDefaultSeededRecords() {
+      const seeded = {};
+      const liveToday = getDeviceTodayISO();
+      for (const [iso, info] of Object.entries(CALENDAR_MAP)) {
+        if (!info.isWorking || iso >= liveToday) continue;
         const tt = WEEKLY_TIMETABLE[info.ttDay];
-        const dayRec = appState.records[iso] || {};
-
+        if (!tt) continue;
+        seeded[iso] = {};
         for (const block of tt.blocks) {
-          const stat = byCourse[block.courseCode];
           for (const slot of block.slots) {
-            stat.totalSemesterHours++;
-            const st = dayRec[`${block.id}_${slot.slotId}`] || null;
-            if (st === 'attended') {
-              stat.attended++;
-              stat.conducted++;
-              totAtt++;
-              totCond++;
-            } else if (st === 'absent') {
-              stat.absent++;
-              stat.conducted++;
-              totCond++;
-            } else if (st === 'cancelled') {
-              stat.cancelled++;
-            } else {
-              stat.remainingScheduledHours++;
-            }
+            seeded[iso][`${block.id}_${slot.slotId}`] = 'attended';
           }
         }
       }
+      return seeded;
+    }
 
-      for (const code of ALL_COURSE_CODES) {
-        const s = byCourse[code];
-        s.pct = s.conducted > 0 ? (s.attended / s.conducted) * 100 : 100;
-        if (s.conducted > 0 && s.pct >= 80) {
-          // Max additional absent hours 'x' where attended / (conducted + x) >= 0.80
-          s.currentSafeBunks = Math.max(0, Math.floor((s.attended / 0.80) - s.conducted));
-        } else {
-          s.currentSafeBunks = 0;
-        }
-        if (s.conducted > 0 && s.pct < 80) {
-          // Min consecutive attended hours 'y' where (attended + y) / (conducted + y) >= 0.80
-          s.neededToRecover = Math.max(0, Math.ceil((0.80 * s.conducted - s.attended) / 0.20));
-        } else {
-          s.neededToRecover = 0;
-        }
-      }
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ records: appState.records }));
+      } catch (e) {}
+    }
 
-      const overallPct = totCond > 0 ? (totAtt / totCond) * 100 : 100;
-      const overallNeeded = (totCond > 0 && overallPct < 80)
-        ? Math.max(0, Math.ceil((0.80 * totCond - totAtt) / 0.20))
-        : 0;
-
-      return {
-        overall: {
-          attended: totAtt,
-          conducted: totCond,
-          pct: overallPct,
-          neededToRecover: overallNeeded
-        },
-        byCourse
-      };
+    function showToast(msg) {
+      const el = document.getElementById('toastEl');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 2200);
     }
 
     // =========================================================================
-    // 5. UI HELPERS & SVG PROGRESS RINGS
+    // 4. ANALYTICS & SVG RING HELPERS
     // =========================================================================
     function getStatusStyle(pct) {
       if (pct >= 85) {
         return { stroke: '#10B981', textClass: 'text-emerald', pillClass: 'pill-emerald' };
-      } else if (pct >= 80) {
+      }
+      if (pct >= 80) {
         return { stroke: '#F59E0B', textClass: 'text-amber', pillClass: 'pill-amber' };
       }
       return { stroke: '#F43F5E', textClass: 'text-rose', pillClass: 'pill-rose' };
@@ -1356,22 +1338,80 @@
             <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${strokeColor}" stroke-width="${strokeWidth}"
               stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}" stroke-linecap="round" />
           </svg>
-          <span class="ring-label">${Math.round(pct)}%</span>
+          <span class="ring-label" style="font-size:${size >= 64 ? 13 : 12}px;">${Math.round(pct)}%</span>
         </div>
       `;
     }
 
-    let toastTimer = null;
-    function showToast(msg) {
-      const el = document.getElementById('toastEl');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+    function computeStats() {
+      const byCourse = {};
+      for (const code of ALL_COURSE_CODES) {
+        byCourse[code] = {
+          attended: 0,
+          conducted: 0,
+          totalSemesterHours: 0,
+          remainingScheduledHours: 0,
+          pct: 100,
+          currentSafeBunks: 0,
+          neededToRecover: 0
+        };
+      }
+
+      for (const [iso, info] of Object.entries(CALENDAR_MAP)) {
+        if (!info.isWorking) continue;
+        const tt = WEEKLY_TIMETABLE[info.ttDay];
+        if (!tt) continue;
+        const dayRec = appState.records[iso] || {};
+
+        for (const block of tt.blocks) {
+          const stat = byCourse[block.courseCode];
+          if (!stat) continue;
+
+          for (const slot of block.slots) {
+            const st = dayRec[`${block.id}_${slot.slotId}`] || null;
+            if (st !== 'cancelled') {
+              stat.totalSemesterHours++;
+            }
+            if (st === 'attended') {
+              stat.attended++;
+              stat.conducted++;
+            } else if (st === 'absent') {
+              stat.conducted++;
+            } else if (st === null) {
+              stat.remainingScheduledHours++;
+            }
+          }
+        }
+      }
+
+      let totalAtt = 0;
+      let totalCond = 0;
+
+      for (const code of ALL_COURSE_CODES) {
+        const s = byCourse[code];
+        totalAtt += s.attended;
+        totalCond += s.conducted;
+        s.pct = s.conducted > 0 ? (s.attended / s.conducted) * 100 : 100;
+        s.currentSafeBunks = s.conducted > 0 ? Math.max(0, Math.floor((s.attended / 0.8) - s.conducted)) : 0;
+        s.neededToRecover = s.pct < 80 ? Math.max(1, Math.ceil((0.8 * s.conducted - s.attended) / 0.2)) : 0;
+      }
+
+      const ovPct = totalCond > 0 ? (totalAtt / totalCond) * 100 : 100;
+      const ovNeeded = ovPct < 80 ? Math.max(1, Math.ceil((0.8 * totalCond - totalAtt) / 0.2)) : 0;
+
+      return {
+        overall: {
+          attended: totalAtt,
+          conducted: totalCond,
+          pct: ovPct,
+          neededToRecover: ovNeeded
+        },
+        byCourse
+      };
     }
 
     // =========================================================================
-    // 6. USER INTERACTIONS (MARKING ATTENDANCE, NAVIGATION, SIMULATOR)
+    // 5. ATTENDANCE MARKING ACTIONS
     // =========================================================================
     function setBlockStatus(iso, blockId, status) {
       const info = CALENDAR_MAP[iso];
@@ -1381,8 +1421,15 @@
       if (!block) return;
 
       if (!appState.records[iso]) appState.records[iso] = {};
+      const allAlreadySame = block.slots.every(s => appState.records[iso][`${block.id}_${s.slotId}`] === status);
+
       for (const s of block.slots) {
-        appState.records[iso][`${block.id}_${s.slotId}`] = status;
+        const key = `${block.id}_${s.slotId}`;
+        if (allAlreadySame) {
+          delete appState.records[iso][key];
+        } else {
+          appState.records[iso][key] = status;
+        }
       }
       saveState();
       renderAll();
@@ -1390,9 +1437,34 @@
 
     function setSlotStatus(iso, slotKey, status) {
       if (!appState.records[iso]) appState.records[iso] = {};
-      appState.records[iso][slotKey] = status;
+      if (appState.records[iso][slotKey] === status) {
+        delete appState.records[iso][slotKey];
+      } else {
+        appState.records[iso][slotKey] = status;
+      }
       saveState();
       renderAll();
+    }
+
+    function loadState() {
+      loadCustomTimetable();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.records === 'object') {
+            appState.records = parsed.records;
+          }
+        } else {
+          appState.records = getDefaultSeededRecords();
+          saveState();
+        }
+      } catch (e) {
+        appState.records = getDefaultSeededRecords();
+      }
+      const liveToday = getDeviceTodayISO();
+      appState.selectedDate = liveToday;
+      appState.calMonth = liveToday.slice(0, 7);
     }
 
     function markAllDayAttended() {
@@ -1860,6 +1932,92 @@
       }).join('');
 
       document.getElementById('simulatorList').innerHTML = rowsHtml;
+      renderTimetableEditor();
+    }
+
+    function renderTimetableEditor() {
+      const container = document.getElementById('timetableEditorList');
+      if (!container) return;
+
+      const courseOptions = Object.keys(COURSES).map(code => ({
+        code,
+        label: `${COURSES[code].code} — ${COURSES[code].short}`
+      }));
+
+      let html = `
+        <div style="background:var(--elevated);border-radius:14px;padding:10px;">
+          <div style="font-size:11px;font-weight:800;margin-bottom:6px;">Rename Subjects / Course Codes</div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            ${ALL_COURSE_CODES.map(code => {
+              const c = COURSES[code];
+              return `
+                <div style="display:grid;grid-template-columns:84px 1fr;gap:6px;align-items:center;">
+                  <input type="text" value="${c.code}" onchange="updateCourseMeta('${code}', 'code', this.value)"
+                    style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 8px;font-size:11px;font-weight:800;" />
+                  <input type="text" value="${c.name}" onchange="updateCourseMeta('${code}', 'name', this.value)"
+                    style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 8px;font-size:11px;font-weight:700;" />
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      [1, 2, 3, 4, 5].forEach(dow => {
+        const day = WEEKLY_TIMETABLE[dow];
+        html += `
+          <div style="background:var(--elevated);border-radius:14px;padding:10px;">
+            <div style="font-size:12px;font-weight:800;margin-bottom:6px;">${day.dayName}</div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              ${day.blocks.map((b, idx) => `
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--surface);padding:6px 8px;border-radius:10px;border:1px solid var(--border);">
+                  <span style="font-size:10px;font-weight:800;color:var(--text-muted);white-space:nowrap;">${b.timeRange}</span>
+                  <select onchange="changeBlockCourse(${dow}, ${idx}, this.value)"
+                    style="flex:1;min-width:0;background:transparent;border:none;font-size:11px;font-weight:800;color:var(--text);">
+                    ${courseOptions.map(opt => `<option value="${opt.code}" ${opt.code === b.courseCode ? 'selected' : ''}>${opt.label}</option>`).join('')}
+                  </select>
+                  <button onclick="removeTimetableBlock(${dow}, ${idx})" style="color:var(--rose);font-size:13px;font-weight:900;padding:2px 6px;">✕</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function updateCourseMeta(code, field, val) {
+      const trimmed = (val || '').trim();
+      if (!trimmed || !COURSES[code]) return;
+      COURSES[code][field] = trimmed;
+      if (field === 'name') COURSES[code].short = trimmed;
+      saveCustomTimetable();
+      showToast('Updated subject details');
+    }
+
+    function changeBlockCourse(dow, blockIdx, newCode) {
+      const block = WEEKLY_TIMETABLE[dow].blocks[blockIdx];
+      if (!block) return;
+      block.courseCode = newCode;
+      block.isCirDedicated = Boolean(COURSES[newCode] && COURSES[newCode].isCir);
+      saveCustomTimetable();
+      showToast('Updated timetable slot');
+    }
+
+    function removeTimetableBlock(dow, blockIdx) {
+      WEEKLY_TIMETABLE[dow].blocks.splice(blockIdx, 1);
+      saveCustomTimetable();
+      showToast('Removed timetable block');
+    }
+
+    function resetTimetableToDefault() {
+      COURSES = JSON.parse(JSON.stringify(DEFAULT_COURSES));
+      WEEKLY_TIMETABLE = JSON.parse(JSON.stringify(DEFAULT_WEEKLY_TIMETABLE));
+      localStorage.removeItem(TT_STORAGE_KEY);
+      syncCourseListsFromTimetable();
+      renderAll();
+      showToast('Restored default timetable');
     }
 
     function renderAll() {
