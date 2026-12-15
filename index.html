@@ -1,15 +1,1232 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DS Attendance" />
+  <meta name="theme-color" content="#F4F5F8" id="themeColorMeta" />
+  <title>M.Tech DS • Attendance Tracker</title>
+
+  <!-- Inline SVG App Icon & Manifest for iOS PWA -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366F1'/%3E%3Cstop offset='100%25' stop-color='%234F46E5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='42' fill='url(%23g)'/%3E%3Ccircle cx='90' cy='90' r='52' fill='none' stroke='rgba(255,255,255,0.22)' stroke-width='12'/%3E%3Cpath d='M90 38 A52 52 0 1 1 43 113' fill='none' stroke='%2334D399' stroke-width='12' stroke-linecap='round'/%3E%3Ctext x='90' y='98' font-family='-apple-system,BlinkMacSystemFont,sans-serif' font-size='32' font-weight='800' fill='%23FFFFFF' text-anchor='middle'%3E80%25%3C/text%3E%3C/svg%3E" />
+
+  <style>
+    :root {
+      --bg: #F4F5F8;
+      --surface: #FFFFFF;
+      --elevated: #ECEEF3;
+      --border: rgba(15, 23, 42, 0.08);
+      --text: #0F172A;
+      --text-muted: #475569;
+      --text-faint: #94A3B8;
+      --indigo: #4F46E5;
+      --indigo-soft: rgba(79, 70, 229, 0.12);
+      --emerald: #059669;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --amber: #D97706;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --rose: #E11D48;
+      --rose-soft: rgba(244, 63, 94, 0.14);
+      --pink: #DB2777;
+      --pink-soft: rgba(236, 72, 153, 0.12);
+      --glass-bg: rgba(244, 245, 248, 0.85);
+      --dock-bg: rgba(255, 255, 255, 0.90);
+      --shadow-sm: 0 4px 16px -4px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 14px 34px -8px rgba(15, 23, 42, 0.15);
+    }
+
+    html.dark {
+      --bg: #090B10;
+      --surface: #131620;
+      --elevated: #1C202E;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #F8FAFC;
+      --text-muted: #94A3B8;
+      --text-faint: #64748B;
+      --indigo: #818CF8;
+      --indigo-soft: rgba(129, 140, 248, 0.16);
+      --emerald: #34D399;
+      --emerald-soft: rgba(52, 211, 153, 0.16);
+      --amber: #FBBF24;
+      --amber-soft: rgba(251, 191, 36, 0.16);
+      --rose: #FB7185;
+      --rose-soft: rgba(251, 113, 133, 0.16);
+      --pink: #F472B6;
+      --pink-soft: rgba(244, 114, 182, 0.16);
+      --glass-bg: rgba(9, 11, 16, 0.85);
+      --dock-bg: rgba(19, 22, 32, 0.90);
+      --shadow-sm: 0 4px 18px -4px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 18px 40px -8px rgba(0, 0, 0, 0.65);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: transform 0.14s ease, opacity 0.14s ease, background-color 0.18s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Sticky Top Header */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      padding-top: env(safe-area-inset-top);
+    }
+
+    .header-inner {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #6366F1, #4338CA);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      padding: 7px 11px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Main Container */
+    .main-wrap {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Cards & Surface Blocks */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .class-card {
+      padding-left: 20px;
+    }
+
+    .accent-strip {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 5px;
+    }
+
+    /* Pills & Badges */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .pill-indigo { background: var(--indigo-soft); color: var(--indigo); }
+    .pill-emerald { background: var(--emerald-soft); color: var(--emerald); }
+    .pill-amber { background: var(--amber-soft); color: var(--amber); }
+    .pill-rose { background: var(--rose-soft); color: var(--rose); }
+    .pill-pink { background: var(--pink-soft); color: var(--pink); }
+    .pill-neutral { background: var(--elevated); color: var(--text-muted); }
+
+    .text-emerald { color: var(--emerald); }
+    .text-amber { color: var(--amber); }
+    .text-rose { color: var(--rose); }
+
+    /* Date Bar */
+    .date-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .nav-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: var(--elevated);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .date-center {
+      text-align: center;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .date-picker-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .date-picker-wrap input[type="date"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-primary-soft {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--indigo);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.28);
+    }
+
+    .btn-disabled {
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    /* Segmented Attendance Controls */
+    .segmented-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--elevated);
+      padding: 4px;
+      border-radius: 14px;
+      margin-top: 12px;
+    }
+
+    .seg-btn {
+      padding: 9px 4px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .seg-att {
+      background: #10B981 !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);
+    }
+
+    .seg-abs {
+      background: #F43F5E !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 2px 8px rgba(244, 63, 94, 0.35);
+    }
+
+    .seg-can {
+      background: #64748B !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 2px 8px rgba(100, 116, 139, 0.35);
+    }
+
+    /* Hourly Slot Expander */
+    .slot-details {
+      margin-top: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+
+    .slot-details summary {
+      list-style: none;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    .slot-details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .mini-seg {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .mini-btn {
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    /* Dedicated CIR Individual Attendance Box */
+    .cir-section-wrap {
+      background: var(--pink-soft);
+      border: 1.5px solid rgba(219, 39, 119, 0.25);
+      border-radius: 24px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cir-slot-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .cir-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      background: var(--elevated);
+      padding: 3px;
+      border-radius: 11px;
+      margin-top: 9px;
+    }
+
+    .cir-mini-btn {
+      padding: 7px 4px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    /* 3-Column Metrics Grid */
+    .metrics-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .metric-box {
+      background: var(--elevated);
+      border-radius: 14px;
+      padding: 9px 6px;
+      text-align: center;
+    }
+
+    /* Calendar Grid */
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text-faint);
+      margin-bottom: 6px;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+
+    .cal-cell {
+      aspect-ratio: 1 / 1.1;
+      border-radius: 14px;
+      background: var(--elevated);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      position: relative;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .cal-cell.outside {
+      opacity: 0.25;
+      pointer-events: none;
+    }
+
+    .cal-cell.holiday {
+      background: var(--rose-soft);
+      color: var(--rose);
+    }
+
+    .cal-cell.selected {
+      outline: 2.5px solid var(--indigo);
+      outline-offset: 1px;
+    }
+
+    .cal-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    /* Progress Ring SVG */
+    .ring-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .ring-label {
+      position: absolute;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    /* Floating Pill Bottom Dock */
+    .bottom-dock {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(14px + env(safe-area-inset-bottom));
+      z-index: 50;
+      width: calc(100% - 28px);
+      max-width: 440px;
+      background: var(--dock-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .dock-tab {
+      padding: 9px 4px;
+      border-radius: 999px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .dock-tab.active {
+      background: var(--indigo);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      top: calc(68px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: var(--shadow-lg);
+      pointer-events: none;
+    }
+
+    html.dark .toast {
+      background: #F8FAFC;
+      color: #0F172A;
+    }
+
+    /* Safari Install Banner */
+    .safari-banner {
+      background: var(--indigo-soft);
+      border: 1px solid rgba(79, 70, 229, 0.25);
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    /* Planner Row */
+    .sim-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sim-row:last-child {
+      border-bottom: none;
+    }
+
+    .step-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: var(--elevated);
+      font-size: 15px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Sticky Header -->
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="brand-row">
+        <div class="brand-icon">DS</div>
+        <div>
+          <div class="brand-title">M.Tech DS Attendance</div>
+          <div class="brand-sub">Even Sem 2026–27 • 80% Target</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button onclick="jumpToToday()" id="todayJumpBtn" class="chip-btn">Today</button>
+        <button onclick="toggleTheme()" id="themeToggleBtn" class="chip-btn" aria-label="Toggle Theme">☀️</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Banner -->
+  <div id="toastEl" class="toast hidden"></div>
+
+  <!-- Main Content Area -->
+  <main class="main-wrap">
+
+    <!-- iPhone Home Screen Prompt (Shown only in mobile Safari browser, hidden once installed) -->
+    <div id="safariInstallBanner" class="safari-banner hidden">
+      <div>
+        <strong style="display:block;font-size:12px;">Install on iPhone Home Screen</strong>
+        <span style="font-size:11px;color:var(--text-muted);">Tap <strong>Share (⎋)</strong> → <strong>Add to Home Screen</strong> for full-screen offline access.</span>
+      </div>
+      <button onclick="dismissSafariBanner()" style="font-size:16px;font-weight:800;padding:4px 8px;color:var(--text-muted);">✕</button>
+    </div>
+
+    <!-- TAB 1: TODAY / DAILY ATTENDANCE -->
+    <section id="view-today" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card">
+        <div class="date-bar">
+          <button onclick="shiftDate(-1)" class="nav-circle" aria-label="Previous Day">‹</button>
+          <div class="date-center">
+            <label class="date-picker-wrap">
+              <span id="formattedDateHeading">Tue, Dec 15, 2026</span>
+              <span style="font-size:12px;color:var(--indigo);">▾</span>
+              <input type="date" id="datePicker" min="2026-11-30" max="2027-04-17" onchange="onDatePicked(this.value)" />
+            </label>
+            <div id="dayMetaBadges" class="badge-row"></div>
+          </div>
+          <button onclick="shiftDate(1)" class="nav-circle" aria-label="Next Day">›</button>
+        </div>
+
+        <div class="toolbar-row">
+          <button onclick="markAllDayAttended()" id="markAllBtn" class="btn-primary-soft">✓ Mark All Scheduled Present</button>
+          <button onclick="clearDayRecords()" class="chip-btn" style="padding:10px 12px;">Clear Day</button>
+        </div>
+      </div>
+
+      <!-- Overall Attendance Summary Hero Card -->
+      <div id="todaySummaryCard" class="card"></div>
+
+      <!-- Scheduled Classes + Dedicated CIR Individual Attendance Section -->
+      <div id="dailyClassesContainer" style="display:flex;flex-direction:column;gap:12px;"></div>
+    </section>
+
+    <!-- TAB 2: COURSES & ANALYTICS -->
+    <section id="view-courses" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div id="coursesHeaderCard" class="card"></div>
+
+      <div>
+        <div style="font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-faint);margin:0 0 8px 4px;">
+          M.Tech Core & Elective Courses
+        </div>
+        <div id="coreCoursesList" style="display:flex;flex-direction:column;gap:12px;"></div>
+      </div>
+
+      <div>
+        <div style="font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:0.06em;color:var(--pink);margin:4px 0 8px 4px;">
+          CIR • Individual Session Analytics
+        </div>
+        <div id="cirCoursesList" style="display:flex;flex-direction:column;gap:12px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ACADEMIC CALENDAR (90 WORKING DAYS) -->
+    <section id="view-calendar" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card">
+        <div class="date-bar" style="margin-bottom:14px;">
+          <button onclick="shiftCalMonth(-1)" class="nav-circle">‹</button>
+          <div style="text-align:center;">
+            <div id="calMonthHeading" style="font-size:16px;font-weight:800;">December 2026</div>
+            <div style="font-size:11px;color:var(--text-muted);">Tap any working day to log attendance</div>
+          </div>
+          <button onclick="shiftCalMonth(1)" class="nav-circle">›</button>
+        </div>
+
+        <div class="cal-weekdays">
+          <div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div><div>SAT</div><div>SUN</div>
+        </div>
+        <div id="calendarGrid" class="cal-grid"></div>
+
+        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:11px;color:var(--text-muted);">
+          <span style="display:inline-flex;align-items:center;gap:5px;"><span class="cal-dot" style="background:#10B981;"></span>Full Present</span>
+          <span style="display:inline-flex;align-items:center;gap:5px;"><span class="cal-dot" style="background:#F59E0B;"></span>Partial</span>
+          <span style="display:inline-flex;align-items:center;gap:5px;"><span class="cal-dot" style="background:#F43F5E;"></span>Absent</span>
+          <span style="display:inline-flex;align-items:center;gap:5px;"><span class="cal-dot" style="background:#94A3B8;"></span>Unmarked</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: BUNK SIMULATOR & BACKUP -->
+    <section id="view-planner" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <div>
+            <h2 style="font-size:16px;font-weight:800;">What-If Bunk Simulator</h2>
+            <p style="font-size:11px;color:var(--text-muted);">Test skipping future hours without dropping below 80%</p>
+          </div>
+          <button onclick="resetSim()" class="chip-btn">Reset</button>
+        </div>
+        <div id="simulatorList"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:15px;font-weight:800;">Offline Data Backup</h3>
+        <p style="font-size:11px;color:var(--text-muted);margin-top:3px;">All attendance records are saved locally on your iPhone.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
+          <button onclick="exportBackupJSON()" class="btn-primary-soft">Export JSON</button>
+          <label class="chip-btn" style="justify-content:center;padding:10px 12px;cursor:pointer;">
+            Import JSON
+            <input type="file" accept=".json" style="display:none;" onchange="importBackupJSON(event)" />
+          </label>
+        </div>
+        <button onclick="resetToDefaultSeed()" class="chip-btn" style="width:100%;justify-content:center;margin-top:8px;color:var(--rose);">
+          Reset to Initial Semester Seed
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Floating Pill Bottom Navigation Dock -->
+  <nav class="bottom-dock" aria-label="Primary Navigation">
+    <button onclick="switchTab('today')" id="tab-today" class="dock-tab active">
+      <span style="font-size:15px;">✓</span>
+      <span>Today</span>
+    </button>
+    <button onclick="switchTab('courses')" id="tab-courses" class="dock-tab">
+      <span style="font-size:15px;">◎</span>
+      <span>Courses</span>
+    </button>
+    <button onclick="switchTab('calendar')" id="tab-calendar" class="dock-tab">
+      <span style="font-size:15px;">▦</span>
+      <span>Calendar</span>
+    </button>
+    <button onclick="switchTab('planner')" id="tab-planner" class="dock-tab">
+      <span style="font-size:15px;">⚡</span>
+      <span>Planner</span>
+    </button>
+  </nav>
+
+  <script>
+    // =========================================================================
+    // 1. OFFLINE SERVICE WORKER REGISTRATION (FOR LOW-NETWORK / AIRPLANE MODE)
+    // =========================================================================
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      const swCode = `
+        const CACHE_NAME = 'ds-attendance-v4';
+        self.addEventListener('install', (e) => {
+          self.skipWaiting();
+          e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(['./'])));
+        });
+        self.addEventListener('activate', (e) => {
+          e.waitUntil(
+            caches.keys().then((keys) =>
+              Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+            ).then(() => self.clients.claim())
+          );
+        });
+        self.addEventListener('fetch', (e) => {
+          if (e.request.method !== 'GET') return;
+          e.respondWith(
+            fetch(e.request)
+              .then((res) => {
+                const clone = res.clone();
+                caches.open(CACHE_NAME).then((cache) => cache.put(e.request, clone));
+                return res;
+              })
+              .catch(() => caches.match(e.request).then((cached) => cached || caches.match('./')))
+          );
+        });
+      `;
+      try {
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 2. ACADEMIC CALENDAR & COURSE METADATA (EVEN SEM 2026-27 • 90 DAYS)
+    // =========================================================================
+    const SEM_START_ISO = '2026-11-30';
+    const SEM_END_ISO = '2027-04-17';
+    const STORAGE_KEY = 'amrita_mtech_ds_attendance_v4';
+
+    const COURSES = {
+      '23DS602': {
+        code: '23DS602',
+        short: 'Computational Intelligence',
+        name: 'Computational Intelligence',
+        faculty: 'Dr. S. Padmavathi',
+        accentHex: '#6366F1',
+        pillStyle: 'background:rgba(99,102,241,0.14);color:#6366F1;',
+        isCir: false
+      },
+      '23DS603': {
+        code: '23DS603',
+        short: 'Data Visualization',
+        name: 'Data Visualization',
+        faculty: 'Dr. M. Senthil Kumar',
+        accentHex: '#0EA5E9',
+        pillStyle: 'background:rgba(14,165,233,0.14);color:#0284C7;',
+        isCir: false
+      },
+      '23DS604': {
+        code: '23DS604',
+        short: 'Big Data Frameworks',
+        name: 'Big Data Frameworks',
+        faculty: 'Dr. R. Aarthi',
+        accentHex: '#10B981',
+        pillStyle: 'background:rgba(16,185,129,0.14);color:#059669;',
+        isCir: false
+      },
+      '23DS605': {
+        code: '23DS605',
+        short: 'Deep Learning',
+        name: 'Deep Learning',
+        faculty: 'Dr. K. P. Soman',
+        accentHex: '#8B5CF6',
+        pillStyle: 'background:rgba(139,92,246,0.14);color:#7C3AED;',
+        isCir: false
+      },
+      '23DS634': {
+        code: '23DS634',
+        short: 'NLP (Elective I)',
+        name: 'Natural Language Processing',
+        faculty: 'Dr. B. Premjith',
+        accentHex: '#F59E0B',
+        pillStyle: 'background:rgba(245,158,11,0.15);color:#D97706;',
+        isCir: false
+      },
+      '23DS644': {
+        code: '23DS644',
+        short: 'Generative AI (Elective II)',
+        name: 'Generative AI',
+        faculty: 'Dr. V. Sowmya',
+        accentHex: '#14B8A6',
+        pillStyle: 'background:rgba(20,184,166,0.14);color:#0D9488;',
+        isCir: false
+      },
+      '23DS683': {
+        code: '23DS683',
+        short: 'Data Visualization Lab',
+        name: 'Data Visualization Lab',
+        faculty: 'Dr. M. Senthil Kumar',
+        accentHex: '#3B82F6',
+        pillStyle: 'background:rgba(59,130,246,0.14);color:#2563EB;',
+        isCir: false
+      },
+      'CIR-S1': {
+        code: 'CIR • 1',
+        short: 'CIR Session 1 (10:45–11:35)',
+        name: 'CIR Session 1 • Quantitative / Verbal',
+        faculty: 'Corporate & Industry Relations (Slot S4)',
+        accentHex: '#EC4899',
+        pillStyle: 'background:rgba(236,72,153,0.14);color:#DB2777;',
+        isCir: true
+      },
+      'CIR-S2': {
+        code: 'CIR • 2',
+        short: 'CIR Session 2 (11:35–12:25)',
+        name: 'CIR Session 2 • Logical / Technical',
+        faculty: 'Corporate & Industry Relations (Slot S5)',
+        accentHex: '#F43F5E',
+        pillStyle: 'background:rgba(244,63,94,0.14);color:#E11D48;',
+        isCir: true
+      },
+      'CIR-S3': {
+        code: 'CIR • 3',
+        short: 'CIR Session 3 (12:25–01:15)',
+        name: 'CIR Session 3 • Soft Skills / Mock',
+        faculty: 'Corporate & Industry Relations (Slot S6)',
+        accentHex: '#D946EF',
+        pillStyle: 'background:rgba(217,70,239,0.14);color:#C026D3;',
+        isCir: true
+      }
+    };
+
+    const CORE_COURSE_CODES = ['23DS602', '23DS603', '23DS604', '23DS605', '23DS634', '23DS644', '23DS683'];
+    const CIR_COURSE_CODES = ['CIR-S1', 'CIR-S2', 'CIR-S3'];
+    const ALL_COURSE_CODES = [...CORE_COURSE_CODES, ...CIR_COURSE_CODES];
+
+    // Weekly Timetable (Mon-Fri; Saturdays map dynamically when working)
+    const WEEKLY_TIMETABLE = {
+      1: {
+        dayName: 'Monday',
+        nonCreditNote: 'Afternoon: Self-Study / Library / Research Slot',
+        blocks: [
+          {
+            id: 'MON_B1',
+            courseCode: '23DS602',
+            timeRange: '08:50 – 10:30',
+            slots: [
+              { slotId: 'S1', label: '08:50 – 09:40' },
+              { slotId: 'S2', label: '09:40 – 10:30' }
+            ]
+          },
+          {
+            id: 'MON_CIR1',
+            courseCode: 'CIR-S1',
+            timeRange: '10:45 – 11:35',
+            isCirDedicated: true,
+            slots: [{ slotId: 'S4', label: '10:45 – 11:35' }]
+          },
+          {
+            id: 'MON_CIR2',
+            courseCode: 'CIR-S2',
+            timeRange: '11:35 – 12:25',
+            isCirDedicated: true,
+            slots: [{ slotId: 'S5', label: '11:35 – 12:25' }]
+          },
+          {
+            id: 'MON_CIR3',
+            courseCode: 'CIR-S3',
+            timeRange: '12:25 – 01:15',
+            isCirDedicated: true,
+            slots: [{ slotId: 'S6', label: '12:25 – 01:15' }]
+          }
+        ]
+      },
+      2: {
+        dayName: 'Tuesday',
+        nonCreditNote: '03:55 – 04:45: Mentoring / Club Activity',
+        blocks: [
+          {
+            id: 'TUE_B1',
+            courseCode: '23DS604',
+            timeRange: '08:50 – 10:30',
+            slots: [
+              { slotId: 'S1', label: '08:50 – 09:40' },
+              { slotId: 'S2', label: '09:40 – 10:30' }
+            ]
+          },
+          {
+            id: 'TUE_B2',
+            courseCode: '23DS605',
+            timeRange: '10:45 – 12:25',
+            slots: [
+              { slotId: 'S4', label: '10:45 – 11:35' },
+              { slotId: 'S5', label: '11:35 – 12:25' }
+            ]
+          },
+          {
+            id: 'TUE_B3',
+            courseCode: '23DS634',
+            timeRange: '02:05 – 03:45',
+            slots: [
+              { slotId: 'S7', label: '02:05 – 02:55' },
+              { slotId: 'S8', label: '02:55 – 03:45' }
+            ]
+          }
+        ]
+      },
+      3: {
+        dayName: 'Wednesday',
+        nonCreditNote: '03:55 – 04:45: Colloquium / Research Seminar',
+        blocks: [
+          {
+            id: 'WED_B1',
+            courseCode: '23DS603',
+            timeRange: '08:50 – 10:30',
+            slots: [
+              { slotId: 'S1', label: '08:50 – 09:40' },
+              { slotId: 'S2', label: '09:40 – 10:30' }
+            ]
+          },
+          {
+            id: 'WED_B2',
+            courseCode: '23DS644',
+            timeRange: '10:45 – 12:25',
+            slots: [
+              { slotId: 'S4', label: '10:45 – 11:35' },
+              { slotId: 'S5', label: '11:35 – 12:25' }
+            ]
+          },
+          {
+            id: 'WED_B3',
+            courseCode: '23DS683',
+            timeRange: '02:05 – 03:45',
+            slots: [
+              { slotId: 'S7', label: '02:05 – 02:55' },
+              { slotId: 'S8', label: '02:55 – 03:45' }
+            ]
+          }
+        ]
+      },
+      4: {
+        dayName: 'Thursday',
+        nonCreditNote: '03:55 – 04:45: Project / Thesis Consultation',
+        blocks: [
+          {
+            id: 'THU_B1',
+            courseCode: '23DS605',
+            timeRange: '08:50 – 10:30',
+            slots: [
+              { slotId: 'S1', label: '08:50 – 09:40' },
+              { slotId: 'S2', label: '09:40 – 10:30' }
+            ]
+          },
+          {
+            id: 'THU_B2',
+            courseCode: '23DS602',
+            timeRange: '10:45 – 12:25',
+            slots: [
+              { slotId: 'S4', label: '10:45 – 11:35' },
+              { slotId: 'S5', label: '11:35 – 12:25' }
+            ]
+          },
+          {
+            id: 'THU_B3',
+            courseCode: '23DS644',
+            timeRange: '02:05 – 02:55',
+            slots: [
+              { slotId: 'S7', label: '02:05 – 02:55' }
+            ]
+          }
+        ]
+      },
+      5: {
+        dayName: 'Friday',
+        nonCreditNote: '03:55 – 04:45: Department Assembly / Forum',
+        blocks: [
+          {
+            id: 'FRI_B1',
+            courseCode: '23DS634',
+            timeRange: '08:50 – 09:40',
+            slots: [
+              { slotId: 'S1', label: '08:50 – 09:40' }
+            ]
+          },
+          {
+            id: 'FRI_B2',
+            courseCode: '23DS604',
+            timeRange: '10:45 – 12:25',
+            slots: [
+              { slotId: 'S4', label: '10:45 – 11:35' },
+              { slotId: 'S5', label: '11:35 – 12:25' }
+            ]
+          },
+          {
+            id: 'FRI_B3',
+            courseCode: '23DS603',
+            timeRange: '02:05 – 02:55',
+            slots: [
+              { slotId: 'S7', label: '02:05 – 02:55' }
+            ]
+          }
+        ]
+      }
+    };
+
+    const NON_WORKING_DATES = {
+      '2026-12-25': 'Christmas Holiday',
+      '2027-01-01': 'New Year Holiday',
+      '2027-01-14': 'Bhogi / Pongal Break',
+      '2027-01-15': 'Thai Pongal',
+      '2027-01-16': 'Thiruvalluvar Day',
+      '2027-01-26': 'Republic Day',
+      '2027-02-26': 'Maha Shivaratri',
+      '2027-03-19': 'Anokha / Tech Fest Holiday',
+      '2027-03-26': 'Good Friday',
+      '2027-03-31': 'Id-ul-Fitr',
+      '2027-04-14': 'Tamil New Year / Vishu'
+    };
+
+    const WORKING_SATURDAYS = {
+      '2026-12-12': { ttDay: 1, label: 'Follows Monday TT' },
+      '2027-01-09': { ttDay: 2, label: 'Follows Tuesday TT' },
+      '2027-02-06': { ttDay: 3, label: 'Follows Wednesday TT' },
+      '2027-02-20': { ttDay: 4, label: 'Follows Thursday TT' },
+      '2027-03-13': { ttDay: 5, label: 'Follows Friday TT' },
+      '2027-04-03': { ttDay: 1, label: 'Follows Monday TT' }
+    };
+
+    const MID_TERM_DATES = new Set([
+      '2027-02-08', '2027-02-09', '2027-02-10', '2027-02-11', '2027-02-12'
+    ]);
+
+    function parseISO(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function toISO(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getDeviceTodayISO() {
+      const now = new Date();
+      const todayIso = toISO(now);
+      if (todayIso < SEM_START_ISO) return SEM_START_ISO;
+      if (todayIso > SEM_END_ISO) return SEM_END_ISO;
+      return todayIso;
+    }
+
+    // Build 90-day Semester Calendar Map
+    const CALENDAR_MAP = {};
+    const ALL_SEM_DATES = [];
+    (function buildSemesterCalendar() {
+      let cur = parseISO(SEM_START_ISO);
+      const end = parseISO(SEM_END_ISO);
+      let cdCounter = 0;
+
+      while (cur <= end) {
+        const iso = toISO(cur);
+        const dow = cur.getDay(); // 0=Sun, 6=Sat
+        ALL_SEM_DATES.push(iso);
+
+        if (dow === 0) {
+          CALENDAR_MAP[iso] = { iso, isWorking: false, reason: 'Sunday' };
+        } else if (NON_WORKING_DATES[iso]) {
+          CALENDAR_MAP[iso] = { iso, isWorking: false, reason: NON_WORKING_DATES[iso] };
+        } else if (dow === 6) {
+          if (WORKING_SATURDAYS[iso]) {
+            cdCounter++;
+            CALENDAR_MAP[iso] = {
+              iso,
+              isWorking: true,
+              cd: cdCounter,
+              ttDay: WORKING_SATURDAYS[iso].ttDay,
+              isSatSwap: true,
+              swapLabel: WORKING_SATURDAYS[iso].label,
+              isMidTerm: MID_TERM_DATES.has(iso)
+            };
+          } else {
+            CALENDAR_MAP[iso] = { iso, isWorking: false, reason: 'Weekend (Saturday)' };
+          }
+        } else {
+          cdCounter++;
+          CALENDAR_MAP[iso] = {
+            iso,
+            isWorking: true,
+            cd: cdCounter,
+            ttDay: dow,
+            isSatSwap: false,
+            isMidTerm: MID_TERM_DATES.has(iso),
+            note: iso === SEM_START_ISO ? 'Semester Begins' : (iso === SEM_END_ISO ? 'Last Working Day' : '')
+          };
+        }
+
+        cur = new Date(cur.getFullYear(), cur.getMonth(), cur.getDate() + 1);
+      }
+    })();
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT & AUTOMATIC DAILY DATE ROLLOVER
+    // =========================================================================
     const DEFAULT_TODAY_ISO = getDeviceTodayISO();
     let lastKnownTodayISO = DEFAULT_TODAY_ISO;
 
-    const NON_WORKING_DATES = {
-<!-- ... existing code ... -->
     let appState = {
       records: {},
       selectedDate: DEFAULT_TODAY_ISO,
       activeTab: 'today',
       calMonth: DEFAULT_TODAY_ISO.slice(0, 7)
     };
+
+    let simSkips = {};
+
+    function getDefaultSeededRecords() {
+      const seed = {};
+      const liveToday = getDeviceTodayISO();
+      for (const iso of ALL_SEM_DATES) {
+        if (iso >= liveToday) break;
+        const info = CALENDAR_MAP[iso];
+        if (!info || !info.isWorking) continue;
+        const tt = WEEKLY_TIMETABLE[info.ttDay];
+        seed[iso] = {};
+        for (const block of tt.blocks) {
+          for (const slot of block.slots) {
+            seed[iso][`${block.id}_${slot.slotId}`] = 'attended';
+          }
+        }
+      }
+      return seed;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.records === 'object') {
+            appState.records = parsed.records;
+          }
+        } else {
+          appState.records = getDefaultSeededRecords();
+          saveState();
+        }
+      } catch (e) {
+        appState.records = getDefaultSeededRecords();
+      }
+      const liveToday = getDeviceTodayISO();
+      appState.selectedDate = liveToday;
+      appState.calMonth = liveToday.slice(0, 7);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ records: appState.records }));
+      } catch (e) {}
+    }
 
     function syncLiveDateIfChanged(forceJump = false) {
       const currentToday = getDeviceTodayISO();
@@ -31,8 +1248,263 @@
       }, msUntilMidnight);
     }
 
-    function getDefaultSeededRecords() {
-<!-- ... existing code ... -->
+    // =========================================================================
+    // 4. ATTENDANCE ANALYTICS ENGINE (80% THRESHOLD)
+    // =========================================================================
+    function computeStats() {
+      const byCourse = {};
+      for (const code of ALL_COURSE_CODES) {
+        byCourse[code] = {
+          attended: 0,
+          absent: 0,
+          cancelled: 0,
+          conducted: 0,
+          totalSemesterHours: 0,
+          remainingScheduledHours: 0,
+          pct: 100,
+          currentSafeBunks: 0,
+          neededToRecover: 0
+        };
+      }
+
+      let totAtt = 0;
+      let totCond = 0;
+
+      for (const iso of ALL_SEM_DATES) {
+        const info = CALENDAR_MAP[iso];
+        if (!info || !info.isWorking) continue;
+        const tt = WEEKLY_TIMETABLE[info.ttDay];
+        const dayRec = appState.records[iso] || {};
+
+        for (const block of tt.blocks) {
+          const stat = byCourse[block.courseCode];
+          for (const slot of block.slots) {
+            stat.totalSemesterHours++;
+            const st = dayRec[`${block.id}_${slot.slotId}`] || null;
+            if (st === 'attended') {
+              stat.attended++;
+              stat.conducted++;
+              totAtt++;
+              totCond++;
+            } else if (st === 'absent') {
+              stat.absent++;
+              stat.conducted++;
+              totCond++;
+            } else if (st === 'cancelled') {
+              stat.cancelled++;
+            } else {
+              stat.remainingScheduledHours++;
+            }
+          }
+        }
+      }
+
+      for (const code of ALL_COURSE_CODES) {
+        const s = byCourse[code];
+        s.pct = s.conducted > 0 ? (s.attended / s.conducted) * 100 : 100;
+        if (s.conducted > 0 && s.pct >= 80) {
+          // Max additional absent hours 'x' where attended / (conducted + x) >= 0.80
+          s.currentSafeBunks = Math.max(0, Math.floor((s.attended / 0.80) - s.conducted));
+        } else {
+          s.currentSafeBunks = 0;
+        }
+        if (s.conducted > 0 && s.pct < 80) {
+          // Min consecutive attended hours 'y' where (attended + y) / (conducted + y) >= 0.80
+          s.neededToRecover = Math.max(0, Math.ceil((0.80 * s.conducted - s.attended) / 0.20));
+        } else {
+          s.neededToRecover = 0;
+        }
+      }
+
+      const overallPct = totCond > 0 ? (totAtt / totCond) * 100 : 100;
+      const overallNeeded = (totCond > 0 && overallPct < 80)
+        ? Math.max(0, Math.ceil((0.80 * totCond - totAtt) / 0.20))
+        : 0;
+
+      return {
+        overall: {
+          attended: totAtt,
+          conducted: totCond,
+          pct: overallPct,
+          neededToRecover: overallNeeded
+        },
+        byCourse
+      };
+    }
+
+    // =========================================================================
+    // 5. UI HELPERS & SVG PROGRESS RINGS
+    // =========================================================================
+    function getStatusStyle(pct) {
+      if (pct >= 85) {
+        return { stroke: '#10B981', textClass: 'text-emerald', pillClass: 'pill-emerald' };
+      } else if (pct >= 80) {
+        return { stroke: '#F59E0B', textClass: 'text-amber', pillClass: 'pill-amber' };
+      }
+      return { stroke: '#F43F5E', textClass: 'text-rose', pillClass: 'pill-rose' };
+    }
+
+    function renderRingSVG(pct, strokeColor, size = 62, strokeWidth = 6) {
+      const r = (size - strokeWidth) / 2;
+      const circ = 2 * Math.PI * r;
+      const clamped = Math.max(0, Math.min(100, pct));
+      const offset = circ - (clamped / 100) * circ;
+      return `
+        <div class="ring-wrap" style="width:${size}px;height:${size}px;">
+          <svg width="${size}" height="${size}" style="transform:rotate(-90deg);">
+            <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--elevated)" stroke-width="${strokeWidth}" />
+            <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${strokeColor}" stroke-width="${strokeWidth}"
+              stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}" stroke-linecap="round" />
+          </svg>
+          <span class="ring-label">${Math.round(pct)}%</span>
+        </div>
+      `;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toastEl');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    // =========================================================================
+    // 6. USER INTERACTIONS (MARKING ATTENDANCE, NAVIGATION, SIMULATOR)
+    // =========================================================================
+    function setBlockStatus(iso, blockId, status) {
+      const info = CALENDAR_MAP[iso];
+      if (!info || !info.isWorking) return;
+      const tt = WEEKLY_TIMETABLE[info.ttDay];
+      const block = tt.blocks.find(b => b.id === blockId);
+      if (!block) return;
+
+      if (!appState.records[iso]) appState.records[iso] = {};
+      for (const s of block.slots) {
+        appState.records[iso][`${block.id}_${s.slotId}`] = status;
+      }
+      saveState();
+      renderAll();
+    }
+
+    function setSlotStatus(iso, slotKey, status) {
+      if (!appState.records[iso]) appState.records[iso] = {};
+      appState.records[iso][slotKey] = status;
+      saveState();
+      renderAll();
+    }
+
+    function markAllDayAttended() {
+      const iso = appState.selectedDate;
+      const info = CALENDAR_MAP[iso];
+      if (!info || !info.isWorking) return;
+      const tt = WEEKLY_TIMETABLE[info.ttDay];
+      if (!appState.records[iso]) appState.records[iso] = {};
+      for (const block of tt.blocks) {
+        for (const s of block.slots) {
+          appState.records[iso][`${block.id}_${s.slotId}`] = 'attended';
+        }
+      }
+      saveState();
+      renderAll();
+      showToast('Marked all scheduled slots Present');
+    }
+
+    function markAllCirDayAttended(iso) {
+      const info = CALENDAR_MAP[iso];
+      if (!info || !info.isWorking) return;
+      const tt = WEEKLY_TIMETABLE[info.ttDay];
+      if (!appState.records[iso]) appState.records[iso] = {};
+      for (const block of tt.blocks) {
+        if (block.isCirDedicated) {
+          for (const s of block.slots) {
+            appState.records[iso][`${block.id}_${s.slotId}`] = 'attended';
+          }
+        }
+      }
+      saveState();
+      renderAll();
+      showToast('Marked all 3 CIR sessions Present');
+    }
+
+    function clearDayRecords() {
+      const iso = appState.selectedDate;
+      delete appState.records[iso];
+      saveState();
+      renderAll();
+      showToast('Cleared records for selected day');
+    }
+
+    function shiftDate(deltaDays) {
+      const d = parseISO(appState.selectedDate);
+      const next = new Date(d.getFullYear(), d.getMonth(), d.getDate() + deltaDays);
+      const nextIso = toISO(next);
+      if (nextIso < SEM_START_ISO || nextIso > SEM_END_ISO) return;
+      appState.selectedDate = nextIso;
+      appState.calMonth = nextIso.slice(0, 7);
+      renderAll();
+    }
+
+    function onDatePicked(val) {
+      if (!val || val < SEM_START_ISO || val > SEM_END_ISO) return;
+      appState.selectedDate = val;
+      appState.calMonth = val.slice(0, 7);
+      renderAll();
+    }
+
+    function jumpToToday() {
+      const liveToday = getDeviceTodayISO();
+      appState.selectedDate = liveToday;
+      appState.calMonth = liveToday.slice(0, 7);
+      switchTab('today');
+      renderAll();
+    }
+
+    function shiftCalMonth(delta) {
+      const [y, m] = appState.calMonth.split('-').map(Number);
+      const d = new Date(y, m - 1 + delta, 1);
+      const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      if (ym < '2026-11' || ym > '2027-04') return;
+      appState.calMonth = ym;
+      renderCalendarView();
+    }
+
+    function selectDateFromCal(iso) {
+      appState.selectedDate = iso;
+      switchTab('today');
+      renderAll();
+    }
+
+    function switchTab(tab) {
+      appState.activeTab = tab;
+      ['today', 'courses', 'calendar', 'planner'].forEach(t => {
+        const sec = document.getElementById(`view-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+          sec.classList.remove('hidden');
+          btn.classList.add('active');
+        } else {
+          sec.classList.add('hidden');
+          btn.classList.remove('active');
+        }
+      });
+    }
+
+    function adjustSim(code, delta) {
+      const cur = simSkips[code] || 0;
+      simSkips[code] = Math.max(0, Math.min(30, cur + delta));
+      renderPlannerView(computeStats());
+    }
+
+    function resetSim() {
+      simSkips = {};
+      renderPlannerView(computeStats());
+    }
+
+    // =========================================================================
+    // 7. RENDER FUNCTIONS
+    // =========================================================================
     function renderTodayView(analytics) {
       const iso = appState.selectedDate;
       const dayInfo = CALENDAR_MAP[iso];
@@ -49,7 +1521,7 @@
       const todayBtn = document.getElementById('todayJumpBtn');
       if (todayBtn) todayBtn.textContent = `Today (${todayLabel})`;
 
-      // Badges & Mark-All Button State
+      // Day Badges & Mark-All Button State
       const badgesEl = document.getElementById('dayMetaBadges');
       const markAllBtn = document.getElementById('markAllBtn');
       let badgesHtml = '';
@@ -70,7 +1542,7 @@
       }
       badgesEl.innerHTML = badgesHtml;
 
-      // Top Summary Hero Card
+      // Top Overall Attendance Summary Card
       const ov = analytics.overall;
       const ovStyle = getStatusStyle(ov.pct);
       document.getElementById('todaySummaryCard').innerHTML = `
@@ -173,7 +1645,7 @@
           <div class="cir-section-wrap">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px;">
               <div>
-                <span style="font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:0.06em;color:#DB2777;">
+                <span style="font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:0.06em;color:var(--pink);">
                   CIR • Individual Attendance
                 </span>
                 <p style="font-size:11px;color:var(--text-muted);margin-top:2px;">3 separate 50-min classes (10:45 – 01:15)</p>
@@ -212,7 +1684,6 @@
         `;
       };
 
-      // Insert CIR section right after the morning block (index 0) on Monday/Monday-swaps
       let blocksHtml = '';
       if (regularBlocks.length > 0) {
         blocksHtml += renderRegularBlockHTML(regularBlocks[0]);
@@ -272,7 +1743,205 @@
 
     function renderCoursesView(analytics) {
       const ov = analytics.overall;
-<!-- ... existing code ... -->
+      const ovStyle = getStatusStyle(ov.pct);
+      document.getElementById('coursesHeaderCard').innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div>
+            <span style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-faint);">Cumulative Summary</span>
+            <div style="font-size:24px;font-weight:900;margin-top:2px;">${ov.pct.toFixed(1)}% Overall</div>
+            <p style="font-size:11px;color:var(--text-muted);margin-top:2px;">${ov.attended} attended out of ${ov.conducted} conducted hours</p>
+          </div>
+          ${renderRingSVG(ov.pct, ovStyle.stroke, 62, 6)}
+        </div>
+      `;
+
+      document.getElementById('coreCoursesList').innerHTML = CORE_COURSE_CODES
+        .map(code => renderCourseCardHTML(code, analytics))
+        .join('');
+
+      document.getElementById('cirCoursesList').innerHTML = CIR_COURSE_CODES
+        .map(code => renderCourseCardHTML(code, analytics))
+        .join('');
+    }
+
+    function renderCalendarView() {
+      const [y, m] = appState.calMonth.split('-').map(Number);
+      const firstDay = new Date(y, m - 1, 1);
+      const lastDay = new Date(y, m, 0);
+      const monthName = firstDay.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      document.getElementById('calMonthHeading').textContent = monthName;
+
+      // Monday = 0 .. Sunday = 6
+      const startOffset = (firstDay.getDay() + 6) % 7;
+      let cellsHtml = '';
+
+      for (let i = 0; i < startOffset; i++) {
+        cellsHtml += `<div class="cal-cell outside"></div>`;
+      }
+
+      for (let d = 1; d <= lastDay.getDate(); d++) {
+        const iso = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const info = CALENDAR_MAP[iso];
+        const isSel = iso === appState.selectedDate;
+
+        if (!info) {
+          cellsHtml += `<div class="cal-cell outside">${d}</div>`;
+          continue;
+        }
+
+        if (!info.isWorking) {
+          cellsHtml += `
+            <div onclick="selectDateFromCal('${iso}')" class="cal-cell holiday ${isSel ? 'selected' : ''}">
+              <span>${d}</span>
+              <span style="font-size:8px;font-weight:800;">OFF</span>
+            </div>
+          `;
+          continue;
+        }
+
+        const tt = WEEKLY_TIMETABLE[info.ttDay];
+        const dayRec = appState.records[iso] || {};
+        let totalSlots = 0;
+        let attCount = 0;
+        let absCount = 0;
+        for (const b of tt.blocks) {
+          for (const s of b.slots) {
+            totalSlots++;
+            const st = dayRec[`${b.id}_${s.slotId}`];
+            if (st === 'attended') attCount++;
+            else if (st === 'absent') absCount++;
+          }
+        }
+
+        let dotColor = '#94A3B8';
+        if (attCount === totalSlots && totalSlots > 0) dotColor = '#10B981';
+        else if (absCount === totalSlots && totalSlots > 0) dotColor = '#F43F5E';
+        else if (attCount > 0 || absCount > 0) dotColor = '#F59E0B';
+
+        cellsHtml += `
+          <div onclick="selectDateFromCal('${iso}')" class="cal-cell ${isSel ? 'selected' : ''}">
+            <span>${d}</span>
+            <span class="cal-dot" style="background:${dotColor};"></span>
+          </div>
+        `;
+      }
+
+      document.getElementById('calendarGrid').innerHTML = cellsHtml;
+    }
+
+    function renderPlannerView(analytics) {
+      const safeAnalytics = analytics || computeStats();
+      const rowsHtml = ALL_COURSE_CODES.map(code => {
+        const course = COURSES[code];
+        const s = safeAnalytics.byCourse[code];
+        const extraSkips = simSkips[code] || 0;
+        const projConducted = s.conducted + extraSkips;
+        const projPct = projConducted > 0 ? (s.attended / projConducted) * 100 : 100;
+        const stStyle = getStatusStyle(projPct);
+
+        return `
+          <div class="sim-row">
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span class="pill" style="${course.pillStyle}">${course.code}</span>
+                <span class="${stStyle.textClass}" style="font-size:12px;font-weight:900;">${projPct.toFixed(1)}%</span>
+              </div>
+              <div style="font-size:12px;font-weight:700;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                ${course.short}
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+              <button onclick="adjustSim('${code}', -1)" class="step-btn">−</button>
+              <span style="min-width:44px;text-align:center;font-size:12px;font-weight:800;">+${extraSkips}h</span>
+              <button onclick="adjustSim('${code}', 1)" class="step-btn">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('simulatorList').innerHTML = rowsHtml;
+    }
+
+    function renderAll() {
+      const analytics = computeStats();
+      renderTodayView(analytics);
+      renderCoursesView(analytics);
+      renderCalendarView();
+      renderPlannerView(analytics);
+    }
+
+    // =========================================================================
+    // 8. THEME, BACKUP & SAFARI INSTALL PROMPT
+    // =========================================================================
+    function initTheme() {
+      const savedTheme = localStorage.getItem('ds_att_theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = savedTheme ? savedTheme === 'dark' : prefersDark;
+      document.documentElement.classList.toggle('dark', isDark);
+      document.getElementById('themeToggleBtn').textContent = isDark ? '🌙' : '☀️';
+      document.getElementById('themeColorMeta').setAttribute('content', isDark ? '#090B10' : '#F4F5F8');
+    }
+
+    function toggleTheme() {
+      const isDark = !document.documentElement.classList.contains('dark');
+      document.documentElement.classList.toggle('dark', isDark);
+      localStorage.setItem('ds_att_theme', isDark ? 'dark' : 'light');
+      document.getElementById('themeToggleBtn').textContent = isDark ? '🌙' : '☀️';
+      document.getElementById('themeColorMeta').setAttribute('content', isDark ? '#090B10' : '#F4F5F8');
+    }
+
+    function checkSafariBanner() {
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+      const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+      const dismissed = localStorage.getItem('ds_safari_banner_dismissed') === '1';
+      if (isIOS && !isStandalone && !dismissed) {
+        document.getElementById('safariInstallBanner').classList.remove('hidden');
+      }
+    }
+
+    function dismissSafariBanner() {
+      localStorage.setItem('ds_safari_banner_dismissed', '1');
+      document.getElementById('safariInstallBanner').classList.add('hidden');
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify({ records: appState.records }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ds-attendance-backup-${getDeviceTodayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON exported');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && typeof parsed.records === 'object') {
+            appState.records = parsed.records;
+            saveState();
+            renderAll();
+            showToast('Attendance restored from backup');
+          }
+        } catch (err) {
+          showToast('Invalid JSON backup file');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetToDefaultSeed() {
+      appState.records = getDefaultSeededRecords();
+      saveState();
+      renderAll();
+      showToast('Reset to initial semester seed');
+    }
+
     // Boot Application & Auto-Sync Daily Date Changes
     window.addEventListener('DOMContentLoaded', () => {
       initTheme();
