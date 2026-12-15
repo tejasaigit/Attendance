@@ -349,6 +349,42 @@
       border-radius: 0 4px 4px 0;
     }
 
+    /* Dedicated Separate CIR Section */
+    .cir-section-wrap {
+      border-radius: 26px;
+      padding: 14px;
+      background: linear-gradient(145deg, rgba(236, 72, 153, 0.08), rgba(244, 63, 94, 0.04));
+      border: 1.5px solid rgba(236, 72, 153, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .cir-slot-card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 13px 14px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .cir-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 3px;
+      border-radius: 11px;
+      background: var(--elevated);
+      margin-top: 10px;
+    }
+    .cir-mini-btn {
+      padding: 6px 4px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+    }
+    .cir-mini-btn:active { transform: scale(0.96); }
+
     .segmented-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -921,13 +957,32 @@
         accentHex: '#14B8A6',
         pillStyle: 'background:rgba(20,184,166,0.12);color:#0D9488;'
       },
-      'CIR': {
-        code: 'CIR',
-        name: 'Corporate & Industry Relations (CIR)',
-        short: 'CIR',
-        faculty: 'CIR Department',
+      'CIR-S1': {
+        code: 'CIR-1',
+        name: 'CIR • Session 1 (10:45 – 11:35)',
+        short: 'CIR Session 1',
+        faculty: 'CIR Department • Hour 1',
         accentHex: '#EC4899',
-        pillStyle: 'background:rgba(236,72,153,0.12);color:#DB2777;'
+        pillStyle: 'background:rgba(236,72,153,0.12);color:#DB2777;',
+        isCirSession: true
+      },
+      'CIR-S2': {
+        code: 'CIR-2',
+        name: 'CIR • Session 2 (11:35 – 12:25)',
+        short: 'CIR Session 2',
+        faculty: 'CIR Department • Hour 2',
+        accentHex: '#DB2777',
+        pillStyle: 'background:rgba(219,39,119,0.12);color:#BE185D;',
+        isCirSession: true
+      },
+      'CIR-S3': {
+        code: 'CIR-3',
+        name: 'CIR • Session 3 (12:25 – 01:15)',
+        short: 'CIR Session 3',
+        faculty: 'CIR Department • Hour 3',
+        accentHex: '#E11D48',
+        pillStyle: 'background:rgba(225,29,72,0.12);color:#BE123C;',
+        isCirSession: true
       }
     };
 
@@ -945,12 +1000,32 @@
             ]
           },
           {
-            id: 'MON_CIR',
-            courseCode: 'CIR',
-            timeRange: '10:45 – 01:15',
+            id: 'MON_CIR_1',
+            courseCode: 'CIR-S1',
+            isCirDedicated: true,
+            sessionNumber: 1,
+            timeRange: '10:45 – 11:35',
             slots: [
-              { slotId: 'S4', label: '10:45 – 11:35' },
-              { slotId: 'S5', label: '11:35 – 12:25' },
+              { slotId: 'S4', label: '10:45 – 11:35' }
+            ]
+          },
+          {
+            id: 'MON_CIR_2',
+            courseCode: 'CIR-S2',
+            isCirDedicated: true,
+            sessionNumber: 2,
+            timeRange: '11:35 – 12:25',
+            slots: [
+              { slotId: 'S5', label: '11:35 – 12:25' }
+            ]
+          },
+          {
+            id: 'MON_CIR_3',
+            courseCode: 'CIR-S3',
+            isCirDedicated: true,
+            sessionNumber: 3,
+            timeRange: '12:25 – 01:15',
+            slots: [
               { slotId: 'S6', label: '12:25 – 01:15' }
             ]
           },
@@ -1305,6 +1380,13 @@
           const parsed = JSON.parse(raw);
           if (parsed && typeof parsed.records === 'object') {
             appState.records = parsed.records;
+            // Migrate any legacy MON_CIR_S4/S5/S6 keys into individual CIR session blocks
+            for (const iso of Object.keys(appState.records)) {
+              const rec = appState.records[iso];
+              if (rec['MON_CIR_S4'] && !rec['MON_CIR_1_S4']) rec['MON_CIR_1_S4'] = rec['MON_CIR_S4'];
+              if (rec['MON_CIR_S5'] && !rec['MON_CIR_2_S5']) rec['MON_CIR_2_S5'] = rec['MON_CIR_S5'];
+              if (rec['MON_CIR_S6'] && !rec['MON_CIR_3_S6']) rec['MON_CIR_3_S6'] = rec['MON_CIR_S6'];
+            }
             return;
           }
         }
@@ -1437,11 +1519,11 @@
       if (!block) return;
 
       if (!appState.records[iso]) appState.records[iso] = {};
-      const allSame = block.slots.every(s => appState.records[iso][`${block.id}_${s.slotId}`] === newStatus);
+      const allAlreadySet = block.slots.every(s => appState.records[iso][`${block.id}_${s.slotId}`] === newStatus);
 
       for (const s of block.slots) {
         const key = `${block.id}_${s.slotId}`;
-        if (allSame) {
+        if (allAlreadySet) {
           delete appState.records[iso][key];
         } else {
           appState.records[iso][key] = newStatus;
@@ -1449,6 +1531,21 @@
       }
       saveState();
       renderAll();
+    }
+
+    function markAllCirDayAttended(iso) {
+      const dayInfo = CALENDAR_MAP[iso];
+      if (!dayInfo || !dayInfo.isWorking) return;
+      if (!appState.records[iso]) appState.records[iso] = {};
+      const cirBlocks = WEEKLY_TIMETABLE[dayInfo.ttDay].blocks.filter(b => b.isCirDedicated);
+      for (const block of cirBlocks) {
+        for (const s of block.slots) {
+          appState.records[iso][`${block.id}_${s.slotId}`] = 'attended';
+        }
+      }
+      saveState();
+      renderAll();
+      showToast('All 3 CIR sessions marked Attended ✓');
     }
 
     function markAllDayAttended() {
@@ -1533,8 +1630,8 @@
             </div>
             <p style="font-size:12px;color:var(--text-muted);font-weight:500;">
               ${coursesBelow80 === 0
-                ? 'All 8 subjects safely above 80% threshold'
-                : `${coursesBelow80} subject${coursesBelow80 > 1 ? 's' : ''} currently below 80%`}
+                ? 'All subjects & CIR sessions above 80%'
+                : `${coursesBelow80} subject/session${coursesBelow80 > 1 ? 's' : ''} currently below 80%`}
             </p>
           </div>
           ${renderRingSVG(ov.pct, ovStyle.stroke, 70, 6.5)}
@@ -1586,7 +1683,11 @@
         `;
       }
 
-      for (const block of tt.blocks) {
+      const regularBlocks = tt.blocks.filter(b => !b.isCirDedicated);
+      const cirBlocks = tt.blocks.filter(b => b.isCirDedicated);
+
+      // 1. Render Academic Core & Elective Blocks
+      for (const block of regularBlocks) {
         const course = COURSES[block.courseCode];
         const cStat = analytics.byCourse[block.courseCode];
         const cStyle = getStatusStyle(cStat.pct);
@@ -1656,6 +1757,72 @@
         `;
       }
 
+      // 2. Render Separate Dedicated CIR Individual Attendance Section (when scheduled)
+      if (cirBlocks.length > 0) {
+        let cirAttTotal = 0;
+        let cirCondTotal = 0;
+        cirBlocks.forEach(b => {
+          const st = analytics.byCourse[b.courseCode];
+          cirAttTotal += st.attended;
+          cirCondTotal += st.conducted;
+        });
+        const cirAggPct = cirCondTotal > 0 ? (cirAttTotal / cirCondTotal) * 100 : 100;
+        const cirAggStyle = getStatusStyle(cirAggPct);
+
+        html += `
+          <div class="cir-section-wrap">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:2px 4px;">
+              <div>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:0.06em;color:#DB2777;">CIR • Individual Attendance</span>
+                  <span class="pill ${cirAggStyle.pillClass}" style="font-size:10px;">${cirAggPct.toFixed(0)}%</span>
+                </div>
+                <p style="font-size:11px;color:var(--text-muted);margin-top:2px;">3 separate Monday sessions (${cirAttTotal}/${cirCondTotal} hrs)</p>
+              </div>
+              <button onclick="markAllCirDayAttended('${iso}')" style="padding:6px 11px;border-radius:999px;background:#DB2777;color:#FFF;font-size:11px;font-weight:800;">
+                All 3 Present
+              </button>
+            </div>
+
+            ${cirBlocks.map(block => {
+              const course = COURSES[block.courseCode];
+              const cStat = analytics.byCourse[block.courseCode];
+              const cStyle = getStatusStyle(cStat.pct);
+              const slot = block.slots[0];
+              const slotKey = `${block.id}_${slot.slotId}`;
+              const currentStatus = dayRec[slotKey] || null;
+
+              return `
+                <div class="cir-slot-card">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                    <div>
+                      <div style="display:flex;align-items:center;gap:6px;">
+                        <span class="pill" style="${course.pillStyle}">CIR Session ${block.sessionNumber}</span>
+                        <span style="font-size:11px;font-weight:700;color:var(--text-muted);">${block.timeRange}</span>
+                      </div>
+                      <p style="font-size:11px;color:var(--text-faint);margin-top:3px;">Slot ${slot.slotId} • Individual CIR Class</p>
+                    </div>
+                    <div style="text-align:right;">
+                      <span class="pill ${cStyle.pillClass}">${cStat.pct.toFixed(0)}%</span>
+                      <p style="font-size:10px;font-weight:700;color:var(--text-faint);margin-top:2px;">${cStat.attended}/${cStat.conducted}h</p>
+                    </div>
+                  </div>
+
+                  <div class="cir-mini-grid">
+                    <button onclick="setSlotStatus('${iso}', '${slotKey}', 'attended')"
+                      class="cir-mini-btn ${currentStatus === 'attended' ? 'seg-att' : ''}">Attended</button>
+                    <button onclick="setSlotStatus('${iso}', '${slotKey}', 'absent')"
+                      class="cir-mini-btn ${currentStatus === 'absent' ? 'seg-abs' : ''}">Absent</button>
+                    <button onclick="setSlotStatus('${iso}', '${slotKey}', 'cancelled')"
+                      class="cir-mini-btn ${currentStatus === 'cancelled' ? 'seg-can' : ''}">Cancelled</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
       html += `
         <p style="text-align:center;font-size:11px;color:var(--text-faint);padding-top:2px;">
           Non-credit: ${tt.nonCreditNote}
@@ -1663,6 +1830,53 @@
       `;
 
       document.getElementById('dailyClassesContainer').innerHTML = html;
+    }
+
+    function renderCourseCardHTML(code, analytics) {
+      const course = COURSES[code];
+      const s = analytics.byCourse[code];
+      const st = getStatusStyle(s.pct);
+
+      return `
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            <div style="min-width:0;">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span class="pill" style="${course.pillStyle}">${course.code}</span>
+                <span style="font-size:11px;color:var(--text-faint);">${course.faculty}</span>
+              </div>
+              <h3 style="font-size:15px;font-weight:800;margin-top:4px;">${course.name}</h3>
+              <p style="font-size:11px;font-weight:600;color:var(--text-faint);margin-top:2px;">${s.attended} attended of ${s.conducted} conducted hrs</p>
+            </div>
+            ${renderRingSVG(s.pct, st.stroke, 58, 5.5)}
+          </div>
+
+          <div class="metrics-3">
+            <div class="metric-box">
+              <p style="font-size:9px;font-weight:800;text-transform:uppercase;color:var(--text-faint);">Buffer Now</p>
+              <p class="${s.currentSafeBunks > 0 ? 'text-emerald' : ''}" style="font-size:12px;font-weight:800;margin-top:2px;">
+                ${s.currentSafeBunks} hr${s.currentSafeBunks === 1 ? '' : 's'}
+              </p>
+            </div>
+
+            <div class="metric-box">
+              <p style="font-size:9px;font-weight:800;text-transform:uppercase;color:var(--text-faint);">Sem Bunks</p>
+              <p class="text-indigo" style="font-size:12px;font-weight:800;margin-top:2px;">
+                ${s.semesterSafeBunksLeft} hr${s.semesterSafeBunksLeft === 1 ? '' : 's'}
+              </p>
+            </div>
+
+            <div class="metric-box">
+              <p style="font-size:9px;font-weight:800;text-transform:uppercase;color:var(--text-faint);">
+                ${s.neededToRecover > 0 ? 'Need' : 'Total'}
+              </p>
+              <p class="${s.neededToRecover > 0 ? 'text-rose' : ''}" style="font-size:12px;font-weight:800;margin-top:2px;">
+                ${s.neededToRecover > 0 ? `+${s.neededToRecover} hrs` : `${s.totalSemesterHours} hrs`}
+              </p>
+            </div>
+          </div>
+        </div>
+      `;
     }
 
     function renderCoursesView(analytics) {
@@ -1685,53 +1899,24 @@
         </div>
       `;
 
-      let cardsHtml = '';
-      for (const code of Object.keys(COURSES)) {
-        const course = COURSES[code];
-        const s = analytics.byCourse[code];
-        const st = getStatusStyle(s.pct);
+      const academicCodes = Object.keys(COURSES).filter(c => !COURSES[c].isCirSession);
+      const cirCodes = Object.keys(COURSES).filter(c => COURSES[c].isCirSession);
 
-        cardsHtml += `
-          <div class="card">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
-              <div style="min-width:0;">
-                <div style="display:flex;align-items:center;gap:6px;">
-                  <span class="pill" style="${course.pillStyle}">${course.code}</span>
-                  <span style="font-size:11px;color:var(--text-faint);">${course.faculty}</span>
-                </div>
-                <h3 style="font-size:15px;font-weight:800;margin-top:4px;">${course.name}</h3>
-                <p style="font-size:11px;font-weight:600;color:var(--text-faint);margin-top:2px;">${s.attended} attended of ${s.conducted} conducted hrs</p>
-              </div>
-              ${renderRingSVG(s.pct, st.stroke, 58, 5.5)}
-            </div>
+      let cardsHtml = academicCodes.map(code => renderCourseCardHTML(code, analytics)).join('');
 
-            <div class="metrics-3">
-              <div class="metric-box">
-                <p style="font-size:9px;font-weight:800;text-transform:uppercase;color:var(--text-faint);">Buffer Now</p>
-                <p class="${s.currentSafeBunks > 0 ? 'text-emerald' : ''}" style="font-size:12px;font-weight:800;margin-top:2px;">
-                  ${s.currentSafeBunks} hr${s.currentSafeBunks === 1 ? '' : 's'}
-                </p>
-              </div>
-
-              <div class="metric-box">
-                <p style="font-size:9px;font-weight:800;text-transform:uppercase;color:var(--text-faint);">Sem Bunks</p>
-                <p class="text-indigo" style="font-size:12px;font-weight:800;margin-top:2px;">
-                  ${s.semesterSafeBunksLeft} hr${s.semesterSafeBunksLeft === 1 ? '' : 's'}
-                </p>
-              </div>
-
-              <div class="metric-box">
-                <p style="font-size:9px;font-weight:800;text-transform:uppercase;color:var(--text-faint);">
-                  ${s.neededToRecover > 0 ? 'Need' : 'Total'}
-                </p>
-                <p class="${s.neededToRecover > 0 ? 'text-rose' : ''}" style="font-size:12px;font-weight:800;margin-top:2px;">
-                  ${s.neededToRecover > 0 ? `+${s.neededToRecover} hrs` : `${s.totalSemesterHours} hrs`}
-                </p>
-              </div>
-            </div>
+      cardsHtml += `
+        <div class="cir-section-wrap" style="margin-top:4px;">
+          <div style="padding:4px 6px;">
+            <span style="font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:0.06em;color:#DB2777;">
+              CIR Individual Class Analytics
+            </span>
+            <p style="font-size:11px;color:var(--text-muted);margin-top:2px;">
+              Separate 80% tracking for each individual Monday CIR class
+            </p>
           </div>
-        `;
-      }
+          ${cirCodes.map(code => renderCourseCardHTML(code, analytics)).join('')}
+        </div>
+      `;
 
       document.getElementById('coursesListContainer').innerHTML = cardsHtml;
     }
@@ -1861,17 +2046,19 @@
     }
 
     function renderPlannerView(analytics) {
+      analytics = analytics || computeStats();
       const selectEl = document.getElementById('simCourseSelect');
       const prevVal = selectEl.value;
-      selectEl.innerHTML = Object.values(COURSES).map(c =>
-        `<option value="${c.code}">${c.code} • ${c.short} (${analytics.byCourse[c.code].pct.toFixed(1)}%)</option>`
-      ).join('');
+      selectEl.innerHTML = Object.values(COURSES).map(c => {
+        const stat = analytics.byCourse[c.code] || { pct: 100 };
+        return `<option value="${c.code}">${c.code} • ${c.short} (${stat.pct.toFixed(1)}%)</option>`;
+      }).join('');
       if (prevVal && COURSES[prevVal]) selectEl.value = prevVal;
 
       updateSimulator(analytics);
 
       document.getElementById('quotaBreakdownList').innerHTML = Object.values(COURSES).map((c, idx) => {
-        const s = analytics.byCourse[c.code];
+        const s = analytics.byCourse[c.code] || { totalSemesterHours: 0 };
         const maxMiss = Math.floor(0.20 * s.totalSemesterHours);
         const minReq = s.totalSemesterHours - maxMiss;
         return `
