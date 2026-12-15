@@ -12,157 +12,610 @@
   <meta name="theme-color" content="#F5F5F7" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#09090B" media="(prefers-color-scheme: dark)" />
 
-  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    (function configureTailwind() {
-      const config = {
-        darkMode: 'class',
-        theme: {
-          extend: {
-            fontFamily: {
-              sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'sans-serif'],
-            },
-            colors: {
-              ios: {
-                bgLight: '#F5F5F7',
-                cardLight: '#FFFFFF',
-                bgDark: '#09090B',
-                cardDark: '#141417',
-                elevatedDark: '#1E1E24',
-              }
-            },
-            boxShadow: {
-              'soft': '0 4px 20px -2px rgba(0, 0, 0, 0.04), 0 1px 3px -1px rgba(0, 0, 0, 0.02)',
-              'glow': '0 8px 30px -4px rgba(79, 70, 229, 0.25)',
-            }
-          }
-        }
-      };
-
-      if (window.tailwind) {
-        window.tailwind.config = config;
-      } else {
-        window.addEventListener('load', () => {
-          if (window.tailwind) {
-            window.tailwind.config = config;
-          }
-        });
-      }
-    })();
-  </script>
-
+  <!-- Zero-Dependency Self-Contained CSS for Instant Offline/Low-Network Loading -->
   <style>
     :root {
       --sat: env(safe-area-inset-top, 0px);
       --sab: env(safe-area-inset-bottom, 0px);
+      --bg: #F5F5F7;
+      --bg-header: rgba(245, 245, 247, 0.86);
+      --card: #FFFFFF;
+      --elevated: #F1F2F6;
+      --border: rgba(228, 228, 231, 0.85);
+      --text: #111827;
+      --text-muted: #6B7280;
+      --text-faint: #9CA3AF;
+      --accent: #4F46E5;
+      --accent-soft: #EEF2FF;
+      --accent-text: #4338CA;
+      --emerald: #10B981;
+      --emerald-soft: #ECFDF5;
+      --emerald-text: #047857;
+      --amber: #F59E0B;
+      --amber-soft: #FFFBEB;
+      --amber-text: #B45309;
+      --rose: #F43F5E;
+      --rose-soft: #FFF1F2;
+      --rose-text: #BE123C;
+      --ring-track: #E5E7EB;
+      --shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.04), 0 1px 3px -1px rgba(0, 0, 0, 0.02);
+    }
+
+    html.dark {
+      --bg: #09090B;
+      --bg-header: rgba(9, 9, 11, 0.86);
+      --card: #141417;
+      --elevated: #1E1E24;
+      --border: rgba(39, 39, 42, 0.9);
+      --text: #F9FAFB;
+      --text-muted: #9CA3AF;
+      --text-faint: #6B7280;
+      --accent: #6366F1;
+      --accent-soft: rgba(49, 46, 129, 0.45);
+      --accent-text: #A5B4FC;
+      --emerald-soft: rgba(6, 78, 59, 0.45);
+      --emerald-text: #6EE7B7;
+      --amber-soft: rgba(120, 53, 15, 0.45);
+      --amber-text: #FCD34D;
+      --rose-soft: rgba(136, 19, 55, 0.45);
+      --rose-text: #FDA4AF;
+      --ring-track: #27272A;
+      --shadow: 0 6px 24px -4px rgba(0, 0, 0, 0.45);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
 
     html, body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       overscroll-behavior-y: none;
       -webkit-tap-highlight-color: transparent;
       -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
       overflow-x: hidden;
       max-width: 100vw;
-      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      user-select: none;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
-    .safe-top {
-      padding-top: calc(var(--sat) + 14px);
+    button, select, input {
+      font-family: inherit;
+      color: inherit;
     }
 
-    .safe-bottom {
-      padding-bottom: calc(var(--sab) + 12px);
+    button {
+      border: none;
+      background: none;
+      cursor: pointer;
     }
 
-    .main-scroll {
-      padding-bottom: calc(var(--sab) + 104px);
+    .hidden { display: none !important; }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: calc(var(--sat) + 12px) 20px 12px;
     }
 
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+    .header-inner {
+      max-width: 448px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
 
-    /* Smooth SVG Ring Transition */
+    .sub-kicker {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent-text);
+    }
+
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .header-title {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-top: 2px;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      transition: transform 0.12s ease;
+    }
+    .icon-btn:active { transform: scale(0.92); }
+
+    /* Main Container */
+    .main-wrap {
+      max-width: 448px;
+      margin: 0 auto;
+      padding: 16px 16px calc(var(--sab) + 104px);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .view-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      animation: fadeSlideUp 0.2s ease;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border-radius: 24px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .banner-card {
+      background: linear-gradient(135deg, #18181B 0%, #1E1B4B 100%);
+      color: #FFFFFF;
+      border-radius: 24px;
+      padding: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Safari Banner */
+    .safari-pill {
+      background: #18181B;
+      color: #FFFFFF;
+      border-radius: 20px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border: 1px solid #27272A;
+    }
+
+    .ds-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #6366F1, #8B5CF6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 12px;
+      color: #FFF;
+      flex-shrink: 0;
+    }
+
+    /* Badges & Typography */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .pill-emerald { background: var(--emerald-soft); color: var(--emerald-text); }
+    .pill-amber { background: var(--amber-soft); color: var(--amber-text); }
+    .pill-rose { background: var(--rose-soft); color: var(--rose-text); }
+    .pill-indigo { background: var(--accent-soft); color: var(--accent-text); }
+    .pill-neutral { background: var(--elevated); color: var(--text-muted); }
+
+    .text-emerald { color: var(--emerald-text); }
+    .text-amber { color: var(--amber-text); }
+    .text-rose { color: var(--rose-text); }
+    .text-indigo { color: var(--accent-text); }
+
+    /* Ring SVG */
+    .ring-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
     .ring-progress {
-      transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1);
       transform: rotate(-90deg);
       transform-origin: 50% 50%;
     }
+    .ring-label {
+      position: absolute;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
 
-    /* Custom Range Slider */
+    /* Date Controls */
+    .date-nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .nav-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--elevated);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      transition: transform 0.12s ease;
+    }
+    .nav-circle:active { transform: scale(0.9); }
+
+    .date-picker-trigger {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .date-picker-trigger input[type="date"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    .date-actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 12px;
+      margin-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-pill-secondary {
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--elevated);
+      color: var(--text);
+    }
+    .btn-pill-secondary:active { transform: scale(0.95); }
+
+    .btn-pill-primary {
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--text);
+      color: var(--bg);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-pill-primary:active { transform: scale(0.95); }
+    .btn-disabled { opacity: 0.35; pointer-events: none; }
+
+    /* Class Card & Segmented Controls */
+    .class-card {
+      position: relative;
+      overflow: hidden;
+      padding-left: 20px;
+    }
+    .accent-strip {
+      position: absolute;
+      left: 0;
+      top: 16px;
+      bottom: 16px;
+      width: 4px;
+      border-radius: 0 4px 4px 0;
+    }
+
+    .segmented-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 4px;
+      border-radius: 14px;
+      background: var(--elevated);
+      margin-top: 14px;
+    }
+
+    .seg-btn {
+      padding: 8px 6px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+    }
+    .seg-btn:active { transform: scale(0.96); }
+    .seg-att { background: #10B981; color: #FFFFFF !important; box-shadow: 0 2px 6px rgba(16, 185, 129, 0.3); }
+    .seg-abs { background: #F43F5E; color: #FFFFFF !important; box-shadow: 0 2px 6px rgba(244, 63, 94, 0.3); }
+    .seg-can { background: #52525B; color: #FFFFFF !important; box-shadow: 0 2px 6px rgba(82, 82, 91, 0.3); }
+
+    /* Hourly Slot Details */
+    details.slot-details {
+      margin-top: 10px;
+    }
+    details.slot-details summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-faint);
+      cursor: pointer;
+      padding: 4px 0;
+    }
+    details.slot-details summary::-webkit-details-marker { display: none; }
+
+    .mini-seg {
+      display: inline-flex;
+      gap: 3px;
+      padding: 2px;
+      border-radius: 8px;
+      background: var(--elevated);
+    }
+    .mini-btn {
+      width: 28px;
+      height: 24px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text-faint);
+    }
+
+    /* Course Grid Metrics */
+    .metrics-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .metric-box {
+      background: var(--elevated);
+      border-radius: 16px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    /* Calendar */
+    .month-scroller {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .month-scroller::-webkit-scrollbar { display: none; }
+
+    .month-pill {
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .month-pill.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    .cal-weekdays, .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+    .cal-weekdays {
+      text-align: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text-faint);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .cal-cell {
+      height: 48px;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--elevated);
+      color: var(--text);
+      transition: transform 0.1s ease;
+    }
+    .cal-cell:active { transform: scale(0.92); }
+    .cal-off { background: var(--rose-soft); color: var(--rose-text); opacity: 0.75; }
+    .cal-swap { background: var(--amber-soft); color: var(--amber-text); }
+    .cal-today { box-shadow: inset 0 0 0 2px var(--accent); }
+    .cal-selected { box-shadow: inset 0 0 0 2px var(--text); }
+
+    /* Planner Controls */
+    .form-select {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 16px;
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      outline: none;
+    }
     input[type="range"] {
       -webkit-appearance: none;
-      appearance: none;
+      width: 100%;
       background: transparent;
+      margin: 8px 0;
     }
     input[type="range"]::-webkit-slider-runnable-track {
       height: 6px;
       border-radius: 999px;
-      background: rgba(148, 163, 184, 0.25);
+      background: var(--ring-track);
     }
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
-      appearance: none;
       height: 22px;
       width: 22px;
       border-radius: 50%;
-      background: #4F46E5;
-      border: 3px solid #FFFFFF;
+      background: var(--accent);
+      border: 3px solid #FFF;
       box-shadow: 0 2px 8px rgba(79, 70, 229, 0.45);
       margin-top: -8px;
     }
 
-    @keyframes fadeSlideUp {
-      0% { transform: translateY(8px); opacity: 0; }
-      100% { transform: translateY(0); opacity: 1; }
+    /* Floating Glass Tab Bar */
+    .bottom-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      padding: 0 16px calc(var(--sab) + 12px);
+      pointer-events: none;
     }
-    .animate-view {
-      animation: fadeSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    .dock-pill {
+      max-width: 384px;
+      margin: 0 auto;
+      pointer-events: auto;
+      border-radius: 999px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      background: var(--bg-header);
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.15);
+      padding: 6px 8px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .tab-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 0;
+      border-radius: 999px;
+      color: var(--text-faint);
+      gap: 2px;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      color: var(--accent-text);
+      background: var(--accent-soft);
+    }
+    .tab-btn span {
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 380px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 22px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+    .toast-pill {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--text);
+      color: var(--bg);
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
     }
   </style>
 </head>
-<body class="bg-ios-bgLight text-zinc-900 dark:bg-ios-bgDark dark:text-zinc-100 font-sans select-none transition-colors duration-300">
+<body>
 
-  <!-- Top Translucent Glass Header -->
-  <header class="sticky top-0 z-30 backdrop-blur-2xl bg-ios-bgLight/80 dark:bg-ios-bgDark/80 border-b border-zinc-200/60 dark:border-zinc-800/70 safe-top px-5 pb-3.5">
-    <div class="max-w-md mx-auto flex items-center justify-between">
+  <!-- Top Translucent Header -->
+  <header class="app-header">
+    <div class="header-inner">
       <div>
-        <div class="flex items-center gap-2">
-          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wider uppercase text-indigo-600 dark:text-indigo-400">
-            <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse"></span>
-            II SEM • M.Tech DS
-          </span>
-          <span class="text-zinc-300 dark:text-zinc-700">•</span>
-          <span class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">D-105</span>
+        <div class="sub-kicker">
+          <span class="pulse-dot"></span>
+          <span>II SEM • M.Tech DS</span>
+          <span style="opacity:0.4">•</span>
+          <span style="color:var(--text-muted)">D-105</span>
         </div>
-        <h1 id="headerTitle" class="text-[22px] font-extrabold tracking-tight text-zinc-900 dark:text-white mt-0.5">Today</h1>
+        <h1 id="headerTitle" class="header-title">Today</h1>
       </div>
 
-      <div class="flex items-center gap-2">
-        <button onclick="openInstallModal()" aria-label="Install App"
-          class="w-9 h-9 rounded-full bg-white dark:bg-ios-elevatedDark border border-zinc-200/80 dark:border-zinc-800 shadow-soft flex items-center justify-center text-zinc-600 dark:text-zinc-300 active:scale-90 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button onclick="openInstallModal()" aria-label="Install App" class="icon-btn">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
           </svg>
         </button>
 
-        <button onclick="toggleTheme()" aria-label="Toggle Theme"
-          class="w-9 h-9 rounded-full bg-white dark:bg-ios-elevatedDark border border-zinc-200/80 dark:border-zinc-800 shadow-soft flex items-center justify-center text-zinc-600 dark:text-zinc-300 active:scale-90 transition">
-          <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <button onclick="toggleTheme()" aria-label="Toggle Theme" class="icon-btn">
+          <svg id="iconSun" class="hidden" width="16" height="16" fill="none" stroke="#FBBF24" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
           </svg>
-          <svg class="w-4 h-4 block dark:hidden text-zinc-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <svg id="iconMoon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
           </svg>
         </button>
@@ -171,64 +624,53 @@
   </header>
 
   <!-- Main Content Container -->
-  <main class="max-w-md mx-auto px-4 pt-4 main-scroll space-y-5">
+  <main class="main-wrap">
 
     <!-- Sleek Install Prompt Pill -->
-    <div id="safariBanner" class="hidden rounded-2xl bg-zinc-900 dark:bg-zinc-800/90 text-white p-3.5 shadow-lg border border-zinc-800 dark:border-zinc-700/80 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-500 to-violet-500 flex items-center justify-center shrink-0 shadow-inner font-black text-xs">
-          DS
-        </div>
-        <div class="text-xs leading-snug">
-          <p class="font-bold text-white">Add to iPhone Home Screen</p>
-          <p class="text-zinc-400 text-[11px]">Tap <span class="text-zinc-200 font-semibold">Share</span> → <span class="text-zinc-200 font-semibold">Add to Home Screen</span></p>
+    <div id="safariBanner" class="safari-pill hidden">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="ds-logo">DS</div>
+        <div style="font-size:12px;line-height:1.35;">
+          <p style="font-weight:800;color:#FFF;">Add to iPhone Home Screen</p>
+          <p style="color:#A1A1AA;font-size:11px;">Tap <strong>Share</strong> → <strong>Add to Home Screen</strong></p>
         </div>
       </div>
-      <button onclick="dismissSafariBanner()" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs text-zinc-300">✕</button>
+      <button onclick="dismissSafariBanner()" style="width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,0.12);color:#D4D4D8;font-size:12px;">✕</button>
     </div>
 
     <!-- ==================== TAB 1: TODAY / DAILY VIEW ==================== -->
-    <section id="view-today" class="space-y-4 animate-view">
-      <!-- Hero Attendance Ring Card -->
-      <div id="todaySummaryCard" class="rounded-[26px] bg-white dark:bg-ios-cardDark p-5 shadow-soft border border-zinc-200/70 dark:border-zinc-800/80">
-        <!-- Populated dynamically -->
-      </div>
+    <section id="view-today" class="view-stack">
+      <div id="todaySummaryCard" class="card"></div>
 
-      <!-- Sleek Horizontal Date Scroller & Pill Controls -->
-      <div class="rounded-[24px] bg-white dark:bg-ios-cardDark p-3.5 shadow-soft border border-zinc-200/70 dark:border-zinc-800/80 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <button onclick="shiftDate(-1)" class="w-10 h-10 rounded-full bg-zinc-100 dark:bg-ios-elevatedDark flex items-center justify-center text-zinc-700 dark:text-zinc-300 active:scale-90 transition" aria-label="Previous Day">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <div class="card" style="padding:14px 16px;">
+        <div class="date-nav-row">
+          <button onclick="shiftDate(-1)" class="nav-circle" aria-label="Previous Day">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
             </svg>
           </button>
 
-          <div class="flex-1 text-center">
-            <div class="relative inline-flex items-center justify-center">
-              <span id="formattedDateHeading" class="text-[16px] font-extrabold tracking-tight text-zinc-900 dark:text-white pointer-events-none">
+          <div style="flex:1;text-align:center;">
+            <div class="date-picker-trigger">
+              <span id="formattedDateHeading" style="font-size:16px;font-weight:800;letter-spacing:-0.01em;pointer-events:none;">
                 Tue, Dec 8, 2026
               </span>
-              <input type="date" id="datePicker" min="2026-11-30" max="2027-04-17" onchange="onDatePick(this.value)"
-                class="absolute inset-0 opacity-0 w-full h-full cursor-pointer" aria-label="Choose Date" />
+              <input type="date" id="datePicker" min="2026-11-30" max="2027-04-17" onchange="onDatePick(this.value)" aria-label="Choose Date" />
             </div>
-            <div id="dayMetaBadges" class="flex flex-wrap items-center justify-center gap-1.5 mt-1">
-              <!-- CD badge & Timetable day badge -->
-            </div>
+            <div id="dayMetaBadges" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin-top:5px;"></div>
           </div>
 
-          <button onclick="shiftDate(1)" class="w-10 h-10 rounded-full bg-zinc-100 dark:bg-ios-elevatedDark flex items-center justify-center text-zinc-700 dark:text-zinc-300 active:scale-90 transition" aria-label="Next Day">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <button onclick="shiftDate(1)" class="nav-circle" aria-label="Next Day">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
             </svg>
           </button>
         </div>
 
-        <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-zinc-100 dark:border-zinc-800/80">
-          <button onclick="goToToday()" class="px-3.5 py-2 rounded-full text-xs font-semibold bg-zinc-100 hover:bg-zinc-200/70 text-zinc-700 dark:bg-ios-elevatedDark dark:text-zinc-300 active:scale-95 transition">
-            Today (Dec 8)
-          </button>
-          <button id="markAllBtn" onclick="markAllDayAttended()" class="px-4 py-2 rounded-full text-xs font-bold bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-sm active:scale-95 transition flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5 text-emerald-400 dark:text-emerald-600" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+        <div class="date-actions-row">
+          <button onclick="goToToday()" class="btn-pill-secondary">Today (Dec 8)</button>
+          <button id="markAllBtn" onclick="markAllDayAttended()" class="btn-pill-primary">
+            <svg width="14" height="14" fill="none" stroke="#10B981" stroke-width="3" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
             </svg>
             Mark All Attended
@@ -236,124 +678,103 @@
         </div>
       </div>
 
-      <!-- Daily Classes List -->
-      <div id="dailyClassesContainer" class="space-y-3.5">
-        <!-- Populated dynamically -->
-      </div>
+      <div id="dailyClassesContainer" class="view-stack"></div>
     </section>
 
     <!-- ==================== TAB 2: COURSES & 80% ANALYTICS ==================== -->
-    <section id="view-courses" class="hidden space-y-4 animate-view">
-      <div id="overallCourseBanner" class="rounded-[26px] bg-gradient-to-br from-zinc-900 via-zinc-900 to-indigo-950 text-white p-5 shadow-lg border border-zinc-800">
-        <!-- Populated dynamically -->
-      </div>
-
-      <div id="coursesListContainer" class="space-y-3.5">
-        <!-- Populated dynamically -->
-      </div>
+    <section id="view-courses" class="view-stack hidden">
+      <div id="overallCourseBanner" class="banner-card"></div>
+      <div id="coursesListContainer" class="view-stack"></div>
     </section>
 
     <!-- ==================== TAB 3: ACADEMIC CALENDAR ==================== -->
-    <section id="view-calendar" class="hidden space-y-4 animate-view">
-      <div class="flex gap-2 overflow-x-auto no-scrollbar py-0.5" id="monthPills">
-        <!-- Populated dynamically -->
-      </div>
+    <section id="view-calendar" class="view-stack hidden">
+      <div class="month-scroller" id="monthPills"></div>
 
-      <div class="rounded-[26px] bg-white dark:bg-ios-cardDark p-5 shadow-soft border border-zinc-200/70 dark:border-zinc-800/80">
-        <div class="flex items-center justify-between mb-4">
-          <h2 id="calMonthTitle" class="text-lg font-extrabold tracking-tight">December 2026</h2>
-          <span id="calMonthStats" class="text-[11px] font-bold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300"></span>
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <h2 id="calMonthTitle" style="font-size:17px;font-weight:800;">December 2026</h2>
+          <span id="calMonthStats" class="pill pill-indigo"></span>
         </div>
 
-        <div class="grid grid-cols-7 text-center text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-2.5">
+        <div class="cal-weekdays">
           <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
         </div>
 
-        <div id="calendarGrid" class="grid grid-cols-7 gap-1.5">
-          <!-- Populated dynamically -->
-        </div>
+        <div id="calendarGrid" class="cal-grid"></div>
 
-        <div class="mt-4 pt-3.5 border-t border-zinc-100 dark:border-zinc-800/80 grid grid-cols-2 gap-2.5 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
-          <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> All Attended</div>
-          <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-rose-500"></span> Has Absence</div>
-          <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-amber-500"></span> Working Sat Swap</div>
-          <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-indigo-500"></span> Mid-Term Exams</div>
+        <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px;font-weight:600;color:var(--text-muted);">
+          <div style="display:flex;align-items:center;gap:6px;"><span style="width:7px;height:7px;border-radius:50%;background:#10B981;"></span> All Attended</div>
+          <div style="display:flex;align-items:center;gap:6px;"><span style="width:7px;height:7px;border-radius:50%;background:#F43F5E;"></span> Has Absence</div>
+          <div style="display:flex;align-items:center;gap:6px;"><span style="width:7px;height:7px;border-radius:50%;background:#F59E0B;"></span> Working Sat Swap</div>
+          <div style="display:flex;align-items:center;gap:6px;"><span style="width:7px;height:7px;border-radius:50%;background:#6366F1;"></span> Mid-Term Exams</div>
         </div>
       </div>
 
-      <div id="monthEventsCard" class="rounded-[24px] bg-white dark:bg-ios-cardDark p-4 shadow-soft border border-zinc-200/70 dark:border-zinc-800/80 space-y-2.5">
-        <!-- Populated dynamically -->
-      </div>
+      <div id="monthEventsCard" class="card"></div>
     </section>
 
     <!-- ==================== TAB 4: BUNK PLANNER & DATA BACKUP ==================== -->
-    <section id="view-planner" class="hidden space-y-4 animate-view">
-      <div class="rounded-[26px] bg-white dark:bg-ios-cardDark p-5 shadow-soft border border-zinc-200/70 dark:border-zinc-800/80 space-y-4">
-        <div class="flex items-center justify-between">
+    <section id="view-planner" class="view-stack hidden">
+      <div class="card" style="display:flex;flex-direction:column;gap:14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
           <div>
-            <h2 class="text-base font-extrabold tracking-tight">What-If Bunk Simulator</h2>
-            <p class="text-xs text-zinc-500 dark:text-zinc-400">Simulate missing upcoming hours</p>
+            <h2 style="font-size:16px;font-weight:800;">What-If Bunk Simulator</h2>
+            <p style="font-size:12px;color:var(--text-muted);">Simulate missing upcoming hours</p>
           </div>
-          <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">80% Rule</span>
+          <span class="pill pill-indigo">80% Rule</span>
         </div>
 
         <div>
-          <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">Course</label>
-          <select id="simCourseSelect" onchange="updateSimulator()"
-            class="w-full p-3.5 rounded-2xl bg-zinc-100 dark:bg-ios-elevatedDark text-xs font-bold text-zinc-800 dark:text-zinc-100 focus:outline-none border border-transparent focus:border-indigo-500">
-          </select>
+          <label style="display:block;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-faint);margin-bottom:6px;">Course</label>
+          <select id="simCourseSelect" onchange="updateSimulator()" class="form-select"></select>
         </div>
 
-        <div class="pt-1">
-          <div class="flex justify-between text-xs font-bold mb-2">
-            <span class="text-zinc-600 dark:text-zinc-300">Future Hours to Miss</span>
-            <span id="simMissVal" class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 font-extrabold">0 hrs</span>
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;margin-bottom:4px;">
+            <span style="color:var(--text-muted);">Future Hours to Miss</span>
+            <span id="simMissVal" class="pill pill-indigo">0 hrs</span>
           </div>
-          <input type="range" id="simMissRange" min="0" max="25" value="0" oninput="updateSimulator()"
-            class="w-full cursor-pointer" />
+          <input type="range" id="simMissRange" min="0" max="25" value="0" oninput="updateSimulator()" />
         </div>
 
-        <div id="simResultBox" class="p-4 rounded-2xl bg-zinc-50 dark:bg-ios-elevatedDark/80 border border-zinc-200/60 dark:border-zinc-800 text-xs space-y-2">
-          <!-- Simulator output -->
-        </div>
+        <div id="simResultBox" style="padding:14px;border-radius:16px;background:var(--elevated);font-size:12px;display:flex;flex-direction:column;gap:8px;"></div>
       </div>
 
-      <div class="rounded-[26px] bg-white dark:bg-ios-cardDark p-5 shadow-soft border border-zinc-200/70 dark:border-zinc-800/80 space-y-3">
+      <div class="card" style="display:flex;flex-direction:column;gap:10px;">
         <div>
-          <h3 class="text-base font-extrabold tracking-tight">Semester Quota (CD 1 – CD 90)</h3>
-          <p class="text-xs text-zinc-500 dark:text-zinc-400">Total hours across 90 working days including Saturday swaps</p>
+          <h3 style="font-size:16px;font-weight:800;">Semester Quota (CD 1 – CD 90)</h3>
+          <p style="font-size:12px;color:var(--text-muted);">Total hours across 90 working days including Saturday swaps</p>
         </div>
-        <div id="quotaBreakdownList" class="divide-y divide-zinc-100 dark:divide-zinc-800/80">
-          <!-- Populated dynamically -->
-        </div>
+        <div id="quotaBreakdownList"></div>
       </div>
 
-      <div class="rounded-[26px] bg-white dark:bg-ios-cardDark p-5 shadow-soft border border-zinc-200/70 dark:border-zinc-800/80 space-y-3.5">
+      <div class="card" style="display:flex;flex-direction:column;gap:14px;">
         <div>
-          <h3 class="text-base font-extrabold tracking-tight">Backup & Sync</h3>
-          <p class="text-xs text-zinc-500 dark:text-zinc-400">Stored locally on your iPhone. Export JSON to safeguard records.</p>
+          <h3 style="font-size:16px;font-weight:800;">Backup & Sync</h3>
+          <p style="font-size:12px;color:var(--text-muted);">Stored offline on your iPhone. Export JSON to safeguard records.</p>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <button onclick="exportJSON()" class="py-3 px-4 rounded-2xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-bold shadow-sm active:scale-95 transition">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <button onclick="exportJSON()" style="padding:12px;border-radius:16px;background:var(--text);color:var(--bg);font-size:12px;font-weight:800;">
             Export JSON
           </button>
-          <label class="py-3 px-4 rounded-2xl bg-zinc-100 dark:bg-ios-elevatedDark text-center text-xs font-bold cursor-pointer active:scale-95 transition">
+          <label style="padding:12px;border-radius:16px;background:var(--elevated);text-align:center;font-size:12px;font-weight:800;cursor:pointer;">
             Import JSON
             <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
           </label>
         </div>
 
-        <div class="pt-3 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between">
-          <span class="text-[11px] text-zinc-500">Restore Nov 30 – Dec 7 defaults</span>
-          <button onclick="confirmResetModal()" class="px-3 py-1.5 rounded-full bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400 text-[11px] font-bold active:scale-95 transition">
+        <div style="padding-top:12px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+          <span style="font-size:11px;color:var(--text-muted);">Restore Nov 30 – Dec 7 defaults</span>
+          <button onclick="confirmResetModal()" class="pill pill-rose" style="padding:6px 12px;font-size:11px;">
             Reset Data
           </button>
         </div>
       </div>
 
-      <div class="text-center text-[11px] text-zinc-400 pb-4 space-y-0.5">
-        <p class="font-semibold text-zinc-500 dark:text-zinc-400">Advisor: Dr. Mithun Kumar Kar</p>
+      <div style="text-align:center;font-size:11px;color:var(--text-faint);padding-bottom:16px;line-height:1.5;">
+        <p style="font-weight:700;color:var(--text-muted);">Advisor: Dr. Mithun Kumar Kar</p>
         <p>Academic Block 4 • Room D-105 • AY 2026–2027</p>
       </div>
     </section>
@@ -361,52 +782,83 @@
   </main>
 
   <!-- Floating Glass iOS Bottom Tab Bar -->
-  <nav class="fixed bottom-0 inset-x-0 z-30 pointer-events-none safe-bottom px-4">
-    <div class="max-w-sm mx-auto pointer-events-auto rounded-full backdrop-blur-2xl bg-white/85 dark:bg-zinc-900/85 border border-zinc-200/80 dark:border-zinc-800/90 shadow-xl px-2 py-1.5 grid grid-cols-4">
-      <button onclick="switchTab('today')" id="tab-today" class="tab-btn flex flex-col items-center justify-center py-1.5 rounded-full text-indigo-600 dark:text-indigo-400 transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+  <nav class="bottom-dock">
+    <div class="dock-pill">
+      <button onclick="switchTab('today')" id="tab-today" class="tab-btn active">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
         </svg>
-        <span class="text-[10px] font-bold mt-0.5">Today</span>
+        <span>Today</span>
       </button>
 
-      <button onclick="switchTab('courses')" id="tab-courses" class="tab-btn flex flex-col items-center justify-center py-1.5 rounded-full text-zinc-400 dark:text-zinc-500 transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+      <button onclick="switchTab('courses')" id="tab-courses" class="tab-btn">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
           <path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
         </svg>
-        <span class="text-[10px] font-bold mt-0.5">Courses</span>
+        <span>Courses</span>
       </button>
 
-      <button onclick="switchTab('calendar')" id="tab-calendar" class="tab-btn flex flex-col items-center justify-center py-1.5 rounded-full text-zinc-400 dark:text-zinc-500 transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+      <button onclick="switchTab('calendar')" id="tab-calendar" class="tab-btn">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
         </svg>
-        <span class="text-[10px] font-bold mt-0.5">Calendar</span>
+        <span>Calendar</span>
       </button>
 
-      <button onclick="switchTab('planner')" id="tab-planner" class="tab-btn flex flex-col items-center justify-center py-1.5 rounded-full text-zinc-400 dark:text-zinc-500 transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+      <button onclick="switchTab('planner')" id="tab-planner" class="tab-btn">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
         </svg>
-        <span class="text-[10px] font-bold mt-0.5">Planner</span>
+        <span>Planner</span>
       </button>
     </div>
   </nav>
 
   <!-- Custom iOS-style Modal -->
-  <div id="customModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-md p-4">
-    <div class="w-full max-w-sm rounded-[28px] bg-white dark:bg-ios-cardDark p-6 shadow-2xl border border-zinc-200 dark:border-zinc-800 animate-view space-y-4">
+  <div id="customModal" class="modal-backdrop hidden">
+    <div class="modal-box">
       <div id="modalContent"></div>
-      <div id="modalActions" class="flex gap-2.5 justify-end"></div>
+      <div id="modalActions" style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;"></div>
     </div>
   </div>
 
   <!-- Sleek Floating Toast -->
-  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-zinc-900/95 dark:bg-white/95 text-white dark:text-zinc-900 text-xs font-bold shadow-xl backdrop-blur-md">
-  </div>
+  <div id="toast" class="toast-pill hidden"></div>
 
   <script>
+    /**
+     * ============================================================================
+     * 0. OFFLINE SERVICE WORKER REGISTRATION (ZERO-NETWORK RESILIENCE)
+     * ============================================================================
+     */
+    (function registerOfflineCache() {
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        const swCode = `
+          const CACHE_NAME = 'ds-attendance-v2';
+          self.addEventListener('install', e => {
+            self.skipWaiting();
+            e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(['./'])));
+          });
+          self.addEventListener('activate', e => {
+            e.waitUntil(self.clients.claim());
+          });
+          self.addEventListener('fetch', e => {
+            e.respondWith(
+              caches.match(e.request).then(cached => cached || fetch(e.request).then(res => {
+                const clone = res.clone();
+                caches.open(CACHE_NAME).then(c => c.put(e.request, clone));
+                return res;
+              }).catch(() => caches.match('./')))
+            );
+          });
+        `;
+        const blob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(blob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      }
+    })();
+
     /**
      * ============================================================================
      * 1. EXACT COURSES & WEEKLY TIMETABLE (II SEM M.Tech-DS 2026-2028, Room D 105)
@@ -419,9 +871,7 @@
         short: 'Deep Learning',
         faculty: 'Dr. Sowmya V',
         accentHex: '#4F46E5',
-        dotColor: 'bg-indigo-500',
-        badgeBg: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/90 dark:text-indigo-300',
-        barColor: 'bg-indigo-500'
+        pillStyle: 'background:rgba(79,70,229,0.12);color:#4F46E5;'
       },
       '26DS634': {
         code: '26DS634',
@@ -429,9 +879,7 @@
         short: 'Text Mining',
         faculty: 'Dr. Premjith B',
         accentHex: '#10B981',
-        dotColor: 'bg-emerald-500',
-        badgeBg: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/90 dark:text-emerald-300',
-        barColor: 'bg-emerald-500'
+        pillStyle: 'background:rgba(16,185,129,0.12);color:#059669;'
       },
       '26DS632': {
         code: '26DS632',
@@ -439,9 +887,7 @@
         short: 'Stat Modeling & PGM',
         faculty: 'Dr. Biswajit Das',
         accentHex: '#F59E0B',
-        dotColor: 'bg-amber-500',
-        badgeBg: 'bg-amber-50 text-amber-700 dark:bg-amber-950/90 dark:text-amber-300',
-        barColor: 'bg-amber-500'
+        pillStyle: 'background:rgba(245,158,11,0.14);color:#D97706;'
       },
       '26DS637': {
         code: '26DS637',
@@ -449,9 +895,7 @@
         short: 'Multimodal AI',
         faculty: 'Dr. Premjith B',
         accentHex: '#8B5CF6',
-        dotColor: 'bg-violet-500',
-        badgeBg: 'bg-violet-50 text-violet-700 dark:bg-violet-950/90 dark:text-violet-300',
-        barColor: 'bg-violet-500'
+        pillStyle: 'background:rgba(139,92,246,0.12);color:#7C3AED;'
       },
       '26DS742': {
         code: '26DS742',
@@ -459,9 +903,7 @@
         short: 'Reinforcement Learning',
         faculty: 'Dr. Biswajit Das',
         accentHex: '#F43F5E',
-        dotColor: 'bg-rose-500',
-        badgeBg: 'bg-rose-50 text-rose-700 dark:bg-rose-950/90 dark:text-rose-300',
-        barColor: 'bg-rose-500'
+        pillStyle: 'background:rgba(244,63,94,0.12);color:#E11D48;'
       },
       '26DS736': {
         code: '26DS736',
@@ -469,9 +911,7 @@
         short: 'DL Visual Recognition',
         faculty: 'Dr. Sowmya V',
         accentHex: '#0EA5E9',
-        dotColor: 'bg-sky-500',
-        badgeBg: 'bg-sky-50 text-sky-700 dark:bg-sky-950/90 dark:text-sky-300',
-        barColor: 'bg-sky-500'
+        pillStyle: 'background:rgba(14,165,233,0.12);color:#0284C7;'
       },
       '26CUL500': {
         code: '26CUL500',
@@ -479,9 +919,15 @@
         short: 'IAM Meditation',
         faculty: 'Dr. Geetha P',
         accentHex: '#14B8A6',
-        dotColor: 'bg-teal-500',
-        badgeBg: 'bg-teal-50 text-teal-700 dark:bg-teal-950/90 dark:text-teal-300',
-        barColor: 'bg-teal-500'
+        pillStyle: 'background:rgba(20,184,166,0.12);color:#0D9488;'
+      },
+      'CIR': {
+        code: 'CIR',
+        name: 'Corporate & Industry Relations (CIR)',
+        short: 'CIR',
+        faculty: 'CIR Department',
+        accentHex: '#EC4899',
+        pillStyle: 'background:rgba(236,72,153,0.12);color:#DB2777;'
       }
     };
 
@@ -499,6 +945,16 @@
             ]
           },
           {
+            id: 'MON_CIR',
+            courseCode: 'CIR',
+            timeRange: '10:45 – 01:15',
+            slots: [
+              { slotId: 'S4', label: '10:45 – 11:35' },
+              { slotId: 'S5', label: '11:35 – 12:25' },
+              { slotId: 'S6', label: '12:25 – 01:15' }
+            ]
+          },
+          {
             id: 'MON_B2',
             courseCode: '26DS736',
             timeRange: '01:15 – 02:55',
@@ -508,7 +964,7 @@
             ]
           }
         ],
-        nonCreditNote: '10:45–01:15 CIR • 08:00 & 02:55–05:25 Evaluation'
+        nonCreditNote: '08:00 & 02:55–05:25 Evaluation'
       },
       2: {
         dayName: 'Tuesday',
@@ -655,7 +1111,6 @@
      */
     const DEFAULT_TODAY_ISO = '2026-12-08';
     const SEM_START_ISO = '2026-11-30';
-    const SEM_END_ISO = '2027-04-16';
     const END_SEM_EXAM_ISO = '2027-04-17';
 
     const NON_WORKING_DATES = {
@@ -853,9 +1308,7 @@
             return;
           }
         }
-      } catch (e) {
-        console.error('Failed to read localStorage:', e);
-      }
+      } catch (e) {}
       appState.records = getDefaultSeededRecords();
       saveState();
     }
@@ -866,9 +1319,7 @@
           records: appState.records,
           updatedAt: new Date().toISOString()
         }));
-      } catch (e) {
-        console.error('Failed to write localStorage:', e);
-      }
+      } catch (e) {}
     }
 
     /**
@@ -931,16 +1382,12 @@
         totalRemainingAll += s.remainingScheduledHours;
 
         s.pct = s.conducted > 0 ? (s.attended / s.conducted) * 100 : 100;
-
         s.currentSafeBunks = s.conducted > 0
           ? Math.max(0, Math.floor((s.attended - 0.8 * s.conducted) / 0.8))
           : 0;
 
         const maxSemesterAbsences = Math.floor(0.20 * s.totalSemesterHours);
         s.semesterSafeBunksLeft = Math.max(0, maxSemesterAbsences - s.absent);
-        s.maxPossiblePct = s.totalSemesterHours > 0
-          ? ((s.attended + s.remainingScheduledHours) / s.totalSemesterHours) * 100
-          : 100;
 
         if (s.conducted > 0 && s.pct < 80) {
           s.neededToRecover = Math.ceil((0.8 * s.conducted - s.attended) / 0.2 - 1e-9);
@@ -953,9 +1400,6 @@
       const overallNeeded = (totalConducted > 0 && overallPct < 80)
         ? Math.ceil((0.8 * totalConducted - totalAttended) / 0.2 - 1e-9)
         : 0;
-      const overallCurrentSafeBunks = totalConducted > 0
-        ? Math.max(0, Math.floor((totalAttended - 0.8 * totalConducted) / 0.8))
-        : 0;
 
       return {
         byCourse: stats,
@@ -965,8 +1409,7 @@
           totalSemesterHours: totalSemesterAll,
           remainingHours: totalRemainingAll,
           pct: overallPct,
-          neededToRecover: overallNeeded,
-          currentSafeBunks: overallCurrentSafeBunks
+          neededToRecover: overallNeeded
         }
       };
     }
@@ -1029,31 +1472,16 @@
 
     /**
      * ============================================================================
-     * 6. UI RENDERING FUNCTIONS (SLEEK APPLE-INSPIRED DESIGN)
+     * 6. UI RENDERING FUNCTIONS
      * ============================================================================
      */
     function getStatusStyle(pct) {
       if (pct >= 80) {
-        return {
-          text: 'text-emerald-600 dark:text-emerald-400',
-          stroke: '#10B981',
-          bg: 'bg-emerald-500',
-          pill: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-300',
-        };
+        return { textClass: 'text-emerald', stroke: '#10B981', pillClass: 'pill-emerald' };
       } else if (pct >= 75) {
-        return {
-          text: 'text-amber-600 dark:text-amber-400',
-          stroke: '#F59E0B',
-          bg: 'bg-amber-500',
-          pill: 'bg-amber-50 text-amber-700 dark:bg-amber-950/80 dark:text-amber-300',
-        };
+        return { textClass: 'text-amber', stroke: '#F59E0B', pillClass: 'pill-amber' };
       } else {
-        return {
-          text: 'text-rose-600 dark:text-rose-400',
-          stroke: '#F43F5E',
-          bg: 'bg-rose-500',
-          pill: 'bg-rose-50 text-rose-700 dark:bg-rose-950/80 dark:text-rose-300',
-        };
+        return { textClass: 'text-rose', stroke: '#F43F5E', pillClass: 'pill-rose' };
       }
     }
 
@@ -1064,19 +1492,16 @@
       const offset = circumference - (clamped / 100) * circumference;
 
       return `
-        <div class="relative inline-flex items-center justify-center shrink-0" style="width:${size}px;height:${size}px;">
-          <svg width="${size}" height="${size}" class="overflow-visible">
+        <div class="ring-wrap" style="width:${size}px;height:${size}px;">
+          <svg width="${size}" height="${size}" style="overflow:visible;">
             <circle cx="${size / 2}" cy="${size / 2}" r="${radius}"
-              stroke="currentColor" stroke-width="${strokeWidth}" fill="transparent"
-              class="text-zinc-100 dark:text-zinc-800" />
+              stroke="var(--ring-track)" stroke-width="${strokeWidth}" fill="transparent" />
             <circle cx="${size / 2}" cy="${size / 2}" r="${radius}"
               stroke="${strokeColor}" stroke-width="${strokeWidth}" fill="transparent"
               stroke-dasharray="${circumference}" stroke-dashoffset="${offset}"
               stroke-linecap="round" class="ring-progress" />
           </svg>
-          <span class="absolute text-[13px] font-black tracking-tight text-zinc-900 dark:text-white">
-            ${pct.toFixed(0)}%
-          </span>
+          <span class="ring-label">${pct.toFixed(0)}%</span>
         </div>
       `;
     }
@@ -1091,54 +1516,45 @@
       document.getElementById('datePicker').value = iso;
       document.getElementById('formattedDateHeading').textContent = `${weekdayShort}, ${datePretty}`;
 
-      // Hero Ring Summary Card
       const ov = analytics.overall;
       const ovStyle = getStatusStyle(ov.pct);
       const coursesBelow80 = Object.values(analytics.byCourse).filter(c => c.conducted > 0 && c.pct < 80).length;
 
       document.getElementById('todaySummaryCard').innerHTML = `
-        <div class="flex items-center justify-between gap-4">
-          <div class="space-y-1.5">
-            <div class="flex items-center gap-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Overall Standing</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${ovStyle.pill}">
-                ${ov.pct >= 80 ? 'On Track' : `Need ${ov.neededToRecover}h`}
-              </span>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;">
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-faint);">Overall Standing</span>
+              <span class="pill ${ovStyle.pillClass}">${ov.pct >= 80 ? 'On Track' : `Need ${ov.neededToRecover}h`}</span>
             </div>
-            <div class="flex items-baseline gap-2">
-              <span class="text-3xl font-black tracking-tight ${ovStyle.text}">${ov.pct.toFixed(1)}%</span>
-              <span class="text-xs font-semibold text-zinc-400">${ov.attended} / ${ov.conducted} hrs</span>
+            <div style="display:flex;align-items:baseline;gap:8px;">
+              <span class="${ovStyle.textClass}" style="font-size:30px;font-weight:900;letter-spacing:-0.02em;">${ov.pct.toFixed(1)}%</span>
+              <span style="font-size:12px;font-weight:700;color:var(--text-faint);">${ov.attended} / ${ov.conducted} hrs</span>
             </div>
-            <p class="text-xs text-zinc-500 dark:text-zinc-400 font-medium">
+            <p style="font-size:12px;color:var(--text-muted);font-weight:500;">
               ${coursesBelow80 === 0
-                ? 'All 7 subjects safely above 80% threshold'
+                ? 'All 8 subjects safely above 80% threshold'
                 : `${coursesBelow80} subject${coursesBelow80 > 1 ? 's' : ''} currently below 80%`}
             </p>
           </div>
-
-          ${renderRingSVG(ov.pct, ovStyle.stroke, 72, 7)}
+          ${renderRingSVG(ov.pct, ovStyle.stroke, 70, 6.5)}
         </div>
       `;
 
-      // Day Badges & Mark All Button State
       const badgesEl = document.getElementById('dayMetaBadges');
       const markAllBtn = document.getElementById('markAllBtn');
 
       if (!dayInfo || !dayInfo.isWorking) {
-        markAllBtn.classList.add('opacity-35', 'pointer-events-none');
-        badgesEl.innerHTML = `
-          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400">
-            Non-Instruction Day
-          </span>
-        `;
+        markAllBtn.classList.add('btn-disabled');
+        badgesEl.innerHTML = `<span class="pill pill-rose">Non-Instruction Day</span>`;
 
         document.getElementById('dailyClassesContainer').innerHTML = `
-          <div class="rounded-[26px] bg-white dark:bg-ios-cardDark p-8 text-center shadow-soft border border-zinc-200/70 dark:border-zinc-800/80 space-y-2.5">
-            <div class="w-12 h-12 rounded-2xl bg-zinc-100 dark:bg-ios-elevatedDark text-2xl flex items-center justify-center mx-auto">
+          <div class="card" style="padding:32px 20px;text-align:center;">
+            <div style="width:48px;height:48px;border-radius:16px;background:var(--elevated);font-size:22px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;">
               ${dayInfo?.isExamStart ? '📝' : '✨'}
             </div>
-            <h3 class="text-base font-extrabold text-zinc-900 dark:text-white">${dayInfo ? dayInfo.reason : 'Outside Semester'}</h3>
-            <p class="text-xs text-zinc-500 dark:text-zinc-400 max-w-xs mx-auto leading-relaxed">
+            <h3 style="font-size:16px;font-weight:800;">${dayInfo ? dayInfo.reason : 'Outside Semester'}</h3>
+            <p style="font-size:12px;color:var(--text-muted);max-width:260px;margin:6px auto 0;line-height:1.5;">
               ${dayInfo?.isExamStart
                 ? "End Semester Examinations begin today following Monday's Timetable."
                 : 'No regular lectures scheduled on this date.'}
@@ -1148,27 +1564,24 @@
         return;
       }
 
-      markAllBtn.classList.remove('opacity-35', 'pointer-events-none');
+      markAllBtn.classList.remove('btn-disabled');
       const tt = WEEKLY_TIMETABLE[dayInfo.ttDay];
 
       badgesEl.innerHTML = `
-        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/80 dark:text-indigo-300">
-          CD ${dayInfo.cd} of 90
-        </span>
-        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${dayInfo.isSatSwap ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/80 dark:text-amber-300' : 'bg-zinc-100 text-zinc-600 dark:bg-ios-elevatedDark dark:text-zinc-300'}">
+        <span class="pill pill-indigo">CD ${dayInfo.cd} of 90</span>
+        <span class="pill ${dayInfo.isSatSwap ? 'pill-amber' : 'pill-neutral'}">
           ${dayInfo.isSatSwap ? '⚡ ' + dayInfo.swapLabel : tt.dayName}
         </span>
       `;
 
-      // Render Sleek Class Cards
       const dayRec = appState.records[iso] || {};
       let html = '';
 
       if (dayInfo.note) {
         html += `
-          <div class="rounded-2xl bg-amber-50/90 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/40 px-4 py-2.5 flex items-center gap-2.5 text-xs text-amber-900 dark:text-amber-200">
-            <span class="text-sm">📌</span>
-            <span class="font-semibold">${dayInfo.note}</span>
+          <div style="border-radius:16px;background:var(--amber-soft);color:var(--amber-text);padding:10px 14px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;">
+            <span>📌</span>
+            <span>${dayInfo.note}</span>
           </div>
         `;
       }
@@ -1184,77 +1597,54 @@
         const allCan = block.slots.every(s => dayRec[`${block.id}_${s.slotId}`] === 'cancelled');
 
         html += `
-          <div class="rounded-[24px] bg-white dark:bg-ios-cardDark p-4 shadow-soft border border-zinc-200/70 dark:border-zinc-800/80 space-y-3.5 relative overflow-hidden">
-            <!-- Left Colored Accent Strip -->
-            <div class="absolute left-0 top-4 bottom-4 w-1 rounded-r-full ${course.dotColor}"></div>
+          <div class="card class-card">
+            <div class="accent-strip" style="background:${course.accentHex};"></div>
 
-            <div class="flex items-start justify-between gap-3 pl-2">
-              <div class="space-y-0.5">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold tracking-wide ${course.badgeBg}">${course.code}</span>
-                  <span class="text-[11px] font-semibold text-zinc-400">${block.timeRange} • ${hrsCount}h</span>
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+              <div>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <span class="pill" style="${course.pillStyle}">${course.code}</span>
+                  <span style="font-size:11px;font-weight:600;color:var(--text-faint);">${block.timeRange} • ${hrsCount}h</span>
                 </div>
-                <h3 class="text-[15px] font-extrabold text-zinc-900 dark:text-white leading-snug pt-0.5">${course.name}</h3>
-                <p class="text-[11px] font-medium text-zinc-400">${course.faculty}</p>
+                <h3 style="font-size:15px;font-weight:800;margin-top:4px;line-height:1.3;">${course.name}</h3>
+                <p style="font-size:11px;font-weight:500;color:var(--text-faint);margin-top:2px;">${course.faculty}</p>
               </div>
 
-              <div class="text-right shrink-0">
-                <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold ${cStyle.pill}">${cStat.pct.toFixed(0)}%</span>
-                <p class="text-[10px] font-semibold text-zinc-400 mt-1">${cStat.attended}/${cStat.conducted}h</p>
-              </div>
-            </div>
-
-            <!-- iOS Segmented Control for Whole Block -->
-            <div class="pl-2">
-              <div class="p-1 rounded-2xl bg-zinc-100/90 dark:bg-ios-elevatedDark grid grid-cols-3 gap-1">
-                <button onclick="setBlockStatus('${iso}', '${block.id}', 'attended')"
-                  class="py-2 px-2 rounded-xl text-xs font-bold transition-all active:scale-95 ${
-                    allAtt
-                      ? 'bg-emerald-500 text-white shadow-sm'
-                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
-                  }">
-                  Attended
-                </button>
-                <button onclick="setBlockStatus('${iso}', '${block.id}', 'absent')"
-                  class="py-2 px-2 rounded-xl text-xs font-bold transition-all active:scale-95 ${
-                    allAbs
-                      ? 'bg-rose-500 text-white shadow-sm'
-                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
-                  }">
-                  Absent
-                </button>
-                <button onclick="setBlockStatus('${iso}', '${block.id}', 'cancelled')"
-                  class="py-2 px-2 rounded-xl text-xs font-bold transition-all active:scale-95 ${
-                    allCan
-                      ? 'bg-zinc-700 text-white dark:bg-zinc-600 shadow-sm'
-                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
-                  }">
-                  Cancelled
-                </button>
+              <div style="text-align:right;flex-shrink:0;">
+                <span class="pill ${cStyle.pillClass}" style="font-size:11px;">${cStat.pct.toFixed(0)}%</span>
+                <p style="font-size:10px;font-weight:700;color:var(--text-faint);margin-top:4px;">${cStat.attended}/${cStat.conducted}h</p>
               </div>
             </div>
 
-            <!-- Collapsible / Clean Hourly Breakdown -->
+            <div class="segmented-grid">
+              <button onclick="setBlockStatus('${iso}', '${block.id}', 'attended')"
+                class="seg-btn ${allAtt ? 'seg-att' : ''}">Attended</button>
+              <button onclick="setBlockStatus('${iso}', '${block.id}', 'absent')"
+                class="seg-btn ${allAbs ? 'seg-abs' : ''}">Absent</button>
+              <button onclick="setBlockStatus('${iso}', '${block.id}', 'cancelled')"
+                class="seg-btn ${allCan ? 'seg-can' : ''}">Cancelled</button>
+            </div>
+
             ${hrsCount > 1 ? `
-              <details class="pl-2 group">
-                <summary class="list-none flex items-center justify-between text-[11px] font-semibold text-zinc-400 cursor-pointer py-1 hover:text-zinc-600 dark:hover:text-zinc-300">
+              <details class="slot-details">
+                <summary>
                   <span>Individual Hours (${hrsCount} slots)</span>
-                  <span class="group-open:rotate-180 transition-transform">▾</span>
+                  <span>▾</span>
                 </summary>
-                <div class="pt-2 space-y-1.5 border-t border-zinc-100 dark:border-zinc-800/80 mt-1">
+                <div style="padding-top:8px;border-top:1px solid var(--border);margin-top:4px;display:flex;flex-direction:column;gap:6px;">
                   ${block.slots.map(s => {
                     const key = `${block.id}_${s.slotId}`;
                     const st = dayRec[key] || null;
                     return `
-                      <div class="flex items-center justify-between text-xs py-1">
-                        <span class="text-zinc-500 dark:text-zinc-400 font-medium text-[11px]">${s.label}</span>
-                        <div class="flex items-center gap-1 bg-zinc-100 dark:bg-ios-elevatedDark p-0.5 rounded-lg">
+                      <div style="display:flex;align-items:center;justify-content:space-between;">
+                        <span style="font-size:11px;font-weight:600;color:var(--text-muted);">${s.label}</span>
+                        <div class="mini-seg">
                           <button onclick="setSlotStatus('${iso}', '${key}', 'attended')"
-                            class="w-7 h-6 rounded-md font-extrabold text-[10px] transition ${st === 'attended' ? 'bg-emerald-500 text-white shadow-xs' : 'text-zinc-400'}">P</button>
+                            class="mini-btn ${st === 'attended' ? 'seg-att' : ''}">P</button>
                           <button onclick="setSlotStatus('${iso}', '${key}', 'absent')"
-                            class="w-7 h-6 rounded-md font-extrabold text-[10px] transition ${st === 'absent' ? 'bg-rose-500 text-white shadow-xs' : 'text-zinc-400'}">A</button>
+                            class="mini-btn ${st === 'absent' ? 'seg-abs' : ''}">A</button>
                           <button onclick="setSlotStatus('${iso}', '${key}', 'cancelled')"
-                            class="w-7 h-6 rounded-md font-extrabold text-[10px] transition ${st === 'cancelled' ? 'bg-zinc-600 text-white shadow-xs' : 'text-zinc-400'}">C</button>
+                            class="mini-btn ${st === 'cancelled' ? 'seg-can' : ''}">C</button>
                         </div>
                       </div>
                     `;
@@ -1267,7 +1657,7 @@
       }
 
       html += `
-        <p class="text-center text-[11px] text-zinc-400 pt-1">
+        <p style="text-align:center;font-size:11px;color:var(--text-faint);padding-top:2px;">
           Non-credit: ${tt.nonCreditNote}
         </p>
       `;
@@ -1279,20 +1669,18 @@
       const ov = analytics.overall;
 
       document.getElementById('overallCourseBanner').innerHTML = `
-        <div class="flex items-center justify-between gap-4">
-          <div class="space-y-1">
-            <span class="text-[10px] font-extrabold uppercase tracking-widest text-indigo-300">Semester Aggregate</span>
-            <div class="flex items-baseline gap-2">
-              <h2 class="text-3xl font-black tracking-tight text-white">${ov.pct.toFixed(1)}%</h2>
-              <span class="text-xs font-medium text-zinc-400">${ov.attended}/${ov.conducted} hrs</span>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;">
+          <div>
+            <span style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#A5B4FC;">Semester Aggregate</span>
+            <div style="display:flex;align-items:baseline;gap:8px;margin-top:4px;">
+              <h2 style="font-size:30px;font-weight:900;color:#FFF;">${ov.pct.toFixed(1)}%</h2>
+              <span style="font-size:12px;color:#A1A1AA;">${ov.attended}/${ov.conducted} hrs</span>
             </div>
-            <p class="text-[11px] text-zinc-400">
-              ${ov.remainingHours} hours remaining in semester
-            </p>
+            <p style="font-size:11px;color:#A1A1AA;margin-top:4px;">${ov.remainingHours} hours remaining in semester</p>
           </div>
-          <div class="px-3.5 py-2.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10 text-center">
-            <span class="block text-[9px] font-bold uppercase tracking-wider text-zinc-300">Target</span>
-            <span class="text-lg font-black text-emerald-400">80%</span>
+          <div style="padding:10px 14px;border-radius:16px;background:rgba(255,255,255,0.1);text-align:center;">
+            <span style="display:block;font-size:9px;font-weight:800;text-transform:uppercase;color:#D4D4D8;">Target</span>
+            <span style="font-size:18px;font-weight:900;color:#34D399;">80%</span>
           </div>
         </div>
       `;
@@ -1304,40 +1692,39 @@
         const st = getStatusStyle(s.pct);
 
         cardsHtml += `
-          <div class="rounded-[24px] bg-white dark:bg-ios-cardDark p-4 shadow-soft border border-zinc-200/70 dark:border-zinc-800/80 space-y-3.5">
-            <div class="flex items-center justify-between gap-3">
-              <div class="space-y-0.5 min-w-0">
-                <div class="flex items-center gap-2">
-                  <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${course.badgeBg}">${course.code}</span>
-                  <span class="text-[11px] text-zinc-400 truncate">${course.faculty}</span>
+          <div class="card">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+              <div style="min-width:0;">
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span class="pill" style="${course.pillStyle}">${course.code}</span>
+                  <span style="font-size:11px;color:var(--text-faint);">${course.faculty}</span>
                 </div>
-                <h3 class="text-[15px] font-extrabold text-zinc-900 dark:text-white truncate pt-0.5">${course.name}</h3>
-                <p class="text-[11px] font-semibold text-zinc-400">${s.attended} attended of ${s.conducted} conducted hrs</p>
+                <h3 style="font-size:15px;font-weight:800;margin-top:4px;">${course.name}</h3>
+                <p style="font-size:11px;font-weight:600;color:var(--text-faint);margin-top:2px;">${s.attended} attended of ${s.conducted} conducted hrs</p>
               </div>
-
               ${renderRingSVG(s.pct, st.stroke, 58, 5.5)}
             </div>
 
-            <div class="grid grid-cols-3 gap-2 pt-1 text-center">
-              <div class="p-2.5 rounded-2xl bg-zinc-50 dark:bg-ios-elevatedDark">
-                <p class="text-[9px] font-bold text-zinc-400 uppercase tracking-wider">Buffer Now</p>
-                <p class="text-xs font-extrabold mt-0.5 ${s.currentSafeBunks > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-700 dark:text-zinc-200'}">
+            <div class="metrics-3">
+              <div class="metric-box">
+                <p style="font-size:9px;font-weight:800;text-transform:uppercase;color:var(--text-faint);">Buffer Now</p>
+                <p class="${s.currentSafeBunks > 0 ? 'text-emerald' : ''}" style="font-size:12px;font-weight:800;margin-top:2px;">
                   ${s.currentSafeBunks} hr${s.currentSafeBunks === 1 ? '' : 's'}
                 </p>
               </div>
 
-              <div class="p-2.5 rounded-2xl bg-zinc-50 dark:bg-ios-elevatedDark">
-                <p class="text-[9px] font-bold text-zinc-400 uppercase tracking-wider">Sem Bunks</p>
-                <p class="text-xs font-extrabold mt-0.5 text-indigo-600 dark:text-indigo-400">
+              <div class="metric-box">
+                <p style="font-size:9px;font-weight:800;text-transform:uppercase;color:var(--text-faint);">Sem Bunks</p>
+                <p class="text-indigo" style="font-size:12px;font-weight:800;margin-top:2px;">
                   ${s.semesterSafeBunksLeft} hr${s.semesterSafeBunksLeft === 1 ? '' : 's'}
                 </p>
               </div>
 
-              <div class="p-2.5 rounded-2xl bg-zinc-50 dark:bg-ios-elevatedDark">
-                <p class="text-[9px] font-bold text-zinc-400 uppercase tracking-wider">
+              <div class="metric-box">
+                <p style="font-size:9px;font-weight:800;text-transform:uppercase;color:var(--text-faint);">
                   ${s.neededToRecover > 0 ? 'Need' : 'Total'}
                 </p>
-                <p class="text-xs font-extrabold mt-0.5 ${s.neededToRecover > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-zinc-700 dark:text-zinc-200'}">
+                <p class="${s.neededToRecover > 0 ? 'text-rose' : ''}" style="font-size:12px;font-weight:800;margin-top:2px;">
                   ${s.neededToRecover > 0 ? `+${s.neededToRecover} hrs` : `${s.totalSemesterHours} hrs`}
                 </p>
               </div>
@@ -1372,12 +1759,7 @@
       document.getElementById('monthPills').innerHTML = MONTHS_META.map(m => {
         const active = m.key === appState.calMonth;
         return `
-          <button onclick="selectCalendarMonth('${m.key}')"
-            class="px-4 py-2 rounded-full text-xs font-bold shrink-0 transition active:scale-95 ${
-              active
-                ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-sm'
-                : 'bg-white dark:bg-ios-cardDark text-zinc-600 dark:text-zinc-300 border border-zinc-200/70 dark:border-zinc-800'
-            }">
+          <button onclick="selectCalendarMonth('${m.key}')" class="month-pill ${active ? 'active' : ''}">
             ${m.label}
           </button>
         `;
@@ -1392,7 +1774,7 @@
       const startOffset = (firstDay.getDay() + 6) % 7;
       let gridHtml = '';
       for (let i = 0; i < startOffset; i++) {
-        gridHtml += `<div class="h-12"></div>`;
+        gridHtml += `<div style="height:48px;"></div>`;
       }
 
       let workingCount = 0;
@@ -1406,11 +1788,7 @@
         const isToday = iso === DEFAULT_TODAY_ISO;
 
         if (!info) {
-          gridHtml += `
-            <div class="h-12 rounded-2xl flex flex-col items-center justify-center text-xs text-zinc-300 dark:text-zinc-700">
-              <span>${d}</span>
-            </div>
-          `;
+          gridHtml += `<div style="height:48px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--text-faint);opacity:0.4;">${d}</div>`;
           continue;
         }
 
@@ -1430,42 +1808,31 @@
           });
         }
 
-        let dotHtml = '';
+        let dotColor = '';
         if (info.isWorking) {
           const rec = appState.records[iso] || {};
           const statuses = Object.values(rec);
-          if (statuses.includes('absent')) {
-            dotHtml = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>`;
-          } else if (statuses.includes('attended')) {
-            dotHtml = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>`;
-          } else if (info.isSatSwap) {
-            dotHtml = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>`;
-          } else if (info.isMidTerm) {
-            dotHtml = `<span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>`;
-          }
+          if (statuses.includes('absent')) dotColor = '#F43F5E';
+          else if (statuses.includes('attended')) dotColor = '#10B981';
+          else if (info.isSatSwap) dotColor = '#F59E0B';
+          else if (info.isMidTerm) dotColor = '#6366F1';
         }
 
-        let cellBg = info.isWorking
-          ? 'bg-zinc-50 dark:bg-ios-elevatedDark text-zinc-800 dark:text-zinc-100'
-          : 'bg-rose-50/60 dark:bg-rose-950/20 text-rose-400 dark:text-rose-500';
-
-        if (info.isSatSwap) {
-          cellBg = 'bg-amber-50/90 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200';
-        }
-        if (isToday) {
-          cellBg += ' ring-2 ring-indigo-500';
-        } else if (isSelected) {
-          cellBg += ' ring-2 ring-zinc-400';
-        }
+        let cls = 'cal-cell';
+        if (!info.isWorking) cls += ' cal-off';
+        else if (info.isSatSwap) cls += ' cal-swap';
+        if (isToday) cls += ' cal-today';
+        else if (isSelected) cls += ' cal-selected';
 
         gridHtml += `
-          <button onclick="jumpToDateFromCalendar('${iso}')"
-            class="h-12 rounded-2xl flex flex-col items-center justify-center p-1 transition active:scale-90 ${cellBg}">
-            <span class="text-xs font-extrabold leading-none">${d}</span>
-            <span class="text-[8px] font-bold mt-0.5 leading-none opacity-65">
+          <button onclick="jumpToDateFromCalendar('${iso}')" class="${cls}">
+            <span style="font-size:12px;font-weight:800;line-height:1;">${d}</span>
+            <span style="font-size:8px;font-weight:700;margin-top:2px;opacity:0.7;">
               ${info.isWorking ? 'CD' + info.cd : (info.isExamStart ? 'EXAM' : 'OFF')}
             </span>
-            <div class="h-1.5 mt-0.5 flex items-center justify-center">${dotHtml}</div>
+            <div style="height:6px;margin-top:2px;display:flex;align-items:center;">
+              ${dotColor ? `<span style="width:5px;height:5px;border-radius:50%;background:${dotColor};"></span>` : ''}
+            </div>
           </button>
         `;
       }
@@ -1475,15 +1842,15 @@
 
       const eventsCard = document.getElementById('monthEventsCard');
       if (eventsList.length === 0) {
-        eventsCard.innerHTML = `<p class="text-xs text-zinc-400 text-center py-2">No special holidays or swaps this month.</p>`;
+        eventsCard.innerHTML = `<p style="font-size:12px;color:var(--text-faint);text-align:center;">No special holidays or swaps this month.</p>`;
       } else {
         eventsCard.innerHTML = `
-          <h3 class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400">Key Dates & Substitutions</h3>
-          <div class="space-y-2 pt-1">
+          <h3 style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-faint);margin-bottom:8px;">Key Dates & Substitutions</h3>
+          <div style="display:flex;flex-direction:column;gap:8px;">
             ${eventsList.map(ev => `
-              <div class="flex items-start justify-between gap-2 text-xs">
-                <span class="font-bold text-zinc-700 dark:text-zinc-200 shrink-0">${ev.dateStr}</span>
-                <span class="text-right ${ev.isHoliday ? 'text-rose-600 dark:text-rose-400 font-semibold' : ev.isSwap ? 'text-amber-700 dark:text-amber-300 font-semibold' : 'text-zinc-500 dark:text-zinc-400'}">
+              <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;font-size:12px;">
+                <span style="font-weight:700;flex-shrink:0;">${ev.dateStr}</span>
+                <span class="${ev.isHoliday ? 'text-rose' : ev.isSwap ? 'text-amber' : ''}" style="text-align:right;font-weight:600;color:${!ev.isHoliday && !ev.isSwap ? 'var(--text-muted)' : ''};">
                   ${ev.text}
                 </span>
               </div>
@@ -1503,19 +1870,17 @@
 
       updateSimulator(analytics);
 
-      document.getElementById('quotaBreakdownList').innerHTML = Object.values(COURSES).map(c => {
+      document.getElementById('quotaBreakdownList').innerHTML = Object.values(COURSES).map((c, idx) => {
         const s = analytics.byCourse[c.code];
         const maxMiss = Math.floor(0.20 * s.totalSemesterHours);
         const minReq = s.totalSemesterHours - maxMiss;
         return `
-          <div class="py-3 flex items-center justify-between text-xs">
+          <div style="padding:11px 0;display:flex;align-items:center;justify-content:space-between;font-size:12px;${idx > 0 ? 'border-top:1px solid var(--border);' : ''}">
             <div>
-              <p class="font-bold text-zinc-800 dark:text-zinc-100">${c.code} • ${c.short}</p>
-              <p class="text-[11px] text-zinc-400">Min ${minReq}/${s.totalSemesterHours} hrs • Max ${maxMiss} bunks</p>
+              <p style="font-weight:700;">${c.code} • ${c.short}</p>
+              <p style="font-size:11px;color:var(--text-faint);margin-top:2px;">Min ${minReq}/${s.totalSemesterHours} hrs • Max ${maxMiss} bunks</p>
             </div>
-            <span class="px-2.5 py-1 rounded-full font-extrabold bg-zinc-100 dark:bg-ios-elevatedDark text-zinc-700 dark:text-zinc-200">
-              ${s.totalSemesterHours}h
-            </span>
+            <span class="pill pill-neutral" style="font-size:11px;">${s.totalSemesterHours}h</span>
           </div>
         `;
       }).join('');
@@ -1539,19 +1904,19 @@
       const isSafeSem = endSemPct >= 80;
 
       document.getElementById('simResultBox').innerHTML = `
-        <div class="flex items-center justify-between">
-          <span class="text-zinc-500 dark:text-zinc-400">Attendance after missing ${missHrs}h:</span>
-          <span class="font-black text-sm ${isSafeNow ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <span style="color:var(--text-muted);">Attendance after missing ${missHrs}h:</span>
+          <span class="${isSafeNow ? 'text-emerald' : 'text-rose'}" style="font-weight:900;font-size:14px;">
             ${newPctIfMissedNow.toFixed(1)}%
           </span>
         </div>
-        <div class="flex items-center justify-between">
-          <span class="text-zinc-500 dark:text-zinc-400">End-of-Sem Projection:</span>
-          <span class="font-black text-sm ${isSafeSem ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <span style="color:var(--text-muted);">End-of-Sem Projection:</span>
+          <span class="${isSafeSem ? 'text-emerald' : 'text-rose'}" style="font-weight:900;font-size:14px;">
             ${endSemPct.toFixed(1)}%
           </span>
         </div>
-        <p class="text-[11px] pt-1 font-semibold ${isSafeNow ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+        <p class="${isSafeNow ? 'text-emerald' : 'text-rose'}" style="font-size:11px;font-weight:700;padding-top:2px;">
           ${isSafeNow
             ? '✓ Safe — stays at or above the 80% threshold.'
             : '⚠ Caution — drops current attendance below 80%.'}
@@ -1575,12 +1940,7 @@
     function switchTab(tabName) {
       appState.activeTab = tabName;
       const tabs = ['today', 'courses', 'calendar', 'planner'];
-      const titles = {
-        today: 'Today',
-        courses: 'Courses',
-        calendar: 'Calendar',
-        planner: 'Planner'
-      };
+      const titles = { today: 'Today', courses: 'Courses', calendar: 'Calendar', planner: 'Planner' };
       document.getElementById('headerTitle').textContent = titles[tabName];
 
       for (const t of tabs) {
@@ -1588,12 +1948,10 @@
         const btnEl = document.getElementById(`tab-${t}`);
         if (t === tabName) {
           viewEl.classList.remove('hidden');
-          btnEl.classList.remove('text-zinc-400', 'dark:text-zinc-500');
-          btnEl.classList.add('text-indigo-600', 'dark:text-indigo-400', 'bg-indigo-50/80', 'dark:bg-indigo-950/60');
+          btnEl.classList.add('active');
         } else {
           viewEl.classList.add('hidden');
-          btnEl.classList.add('text-zinc-400', 'dark:text-zinc-500');
-          btnEl.classList.remove('text-indigo-600', 'dark:text-indigo-400', 'bg-indigo-50/80', 'dark:bg-indigo-950/60');
+          btnEl.classList.remove('active');
         }
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1628,16 +1986,22 @@
       showToast('Tue, Dec 8, 2026 (CD 8)');
     }
 
+    function updateThemeIcons(isDark) {
+      document.getElementById('iconSun').classList.toggle('hidden', !isDark);
+      document.getElementById('iconMoon').classList.toggle('hidden', isDark);
+    }
+
     function toggleTheme() {
       const isDark = document.documentElement.classList.toggle('dark');
       localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+      updateThemeIcons(isDark);
     }
 
     function initTheme() {
       const saved = localStorage.getItem(THEME_KEY);
-      if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-        document.documentElement.classList.add('dark');
-      }
+      const isDark = saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      if (isDark) document.documentElement.classList.add('dark');
+      updateThemeIcons(isDark);
     }
 
     function showToast(msg) {
@@ -1653,44 +2017,40 @@
     function openInstallModal() {
       const modal = document.getElementById('customModal');
       document.getElementById('modalContent').innerHTML = `
-        <div class="space-y-3">
-          <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white flex items-center justify-center font-black text-base shadow-md">
-            DS
-          </div>
-          <h3 class="text-lg font-extrabold">Add to iPhone Home Screen</h3>
-          <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
-            Pin this app to your Home Screen for full-screen native offline access:
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div class="ds-logo" style="width:44px;height:44px;font-size:14px;">DS</div>
+          <h3 style="font-size:18px;font-weight:800;">Add to iPhone Home Screen</h3>
+          <p style="font-size:12px;color:var(--text-muted);line-height:1.5;">
+            Works 100% offline once pinned to your Home Screen:
           </p>
-          <ol class="text-xs text-zinc-600 dark:text-zinc-300 space-y-2 list-decimal pl-4">
+          <ol style="font-size:12px;color:var(--text);line-height:1.7;padding-left:18px;">
             <li>Open this URL in <strong>Safari</strong> on iPhone.</li>
-            <li>Tap the <strong>Share</strong> icon <span class="inline-block px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-bold">⎋</span> in the toolbar.</li>
-            <li>Tap <strong>Add to Home Screen</strong> and ensure <strong>Open as Web App</strong> is On.</li>
+            <li>Tap the <strong>Share</strong> icon in the toolbar.</li>
+            <li>Tap <strong>Add to Home Screen</strong> with <strong>Open as Web App</strong> On.</li>
           </ol>
         </div>
       `;
       document.getElementById('modalActions').innerHTML = `
-        <button onclick="closeModal()" class="w-full py-3 rounded-2xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-bold">Done</button>
+        <button onclick="closeModal()" style="width:100%;padding:12px;border-radius:16px;background:var(--text);color:var(--bg);font-size:12px;font-weight:800;">Done</button>
       `;
       modal.classList.remove('hidden');
-      modal.classList.add('flex');
     }
 
     function confirmResetModal() {
       const modal = document.getElementById('customModal');
       document.getElementById('modalContent').innerHTML = `
-        <div class="space-y-2">
-          <h3 class="text-lg font-extrabold text-rose-600">Reset Attendance Data?</h3>
-          <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <h3 class="text-rose" style="font-size:18px;font-weight:800;">Reset Attendance Data?</h3>
+          <p style="font-size:12px;color:var(--text-muted);line-height:1.5;">
             This restores default attendance (Nov 30 – Dec 7 marked as Attended) and erases custom edits.
           </p>
         </div>
       `;
       document.getElementById('modalActions').innerHTML = `
-        <button onclick="closeModal()" class="px-4 py-2.5 rounded-2xl bg-zinc-100 dark:bg-zinc-800 text-xs font-bold">Cancel</button>
-        <button onclick="executeReset()" class="px-4 py-2.5 rounded-2xl bg-rose-600 text-white text-xs font-bold">Reset</button>
+        <button onclick="closeModal()" class="btn-pill-secondary">Cancel</button>
+        <button onclick="executeReset()" style="padding:8px 16px;border-radius:999px;background:#E11D48;color:#FFF;font-size:12px;font-weight:800;">Reset</button>
       `;
       modal.classList.remove('hidden');
-      modal.classList.add('flex');
     }
 
     function executeReset() {
@@ -1702,9 +2062,7 @@
     }
 
     function closeModal() {
-      const modal = document.getElementById('customModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      document.getElementById('customModal').classList.add('hidden');
     }
 
     function exportJSON() {
