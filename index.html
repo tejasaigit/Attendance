@@ -1185,21 +1185,38 @@
     const NON_WORKING_DATES = {
       '2026-12-25': { reason: 'Holiday', note: 'Christmas' },
       '2027-01-01': { reason: 'Holiday', note: 'New Year Day' },
-      '2027-01-14': { reason: 'Holiday', note: 'Pongal / Makar Sankranti' },
-      '2027-01-15': { reason: 'Holiday', note: 'Thiruvalluvar Day' },
+      '2027-01-11': { reason: 'Winter Break', note: 'Winter Break' },
+      '2027-01-12': { reason: 'Winter Break', note: 'Winter Break' },
+      '2027-01-13': { reason: 'Winter Break', note: 'Winter Break' },
+      '2027-01-14': { reason: 'Winter Break', note: 'Winter Break' },
+      '2027-01-15': { reason: 'Holiday', note: 'Pongal' },
+      '2027-01-16': { reason: 'Holiday', note: 'Uzhavar Thirunal' },
+      '2027-01-18': { reason: 'Winter Break', note: 'Winter Break' },
+      '2027-01-19': { reason: 'Winter Break', note: 'Winter Break' },
+      '2027-01-20': { reason: 'Winter Break', note: 'Winter Break' },
+      '2027-01-21': { reason: 'Winter Break', note: 'Winter Break' },
+      '2027-01-22': { reason: 'Winter Break', note: 'Winter Break' },
+      '2027-01-23': { reason: 'Holiday', note: 'Thaipoosam' },
+      '2027-01-25': { reason: 'Winter Break', note: 'Winter Break' },
       '2027-01-26': { reason: 'Holiday', note: 'Republic Day' },
-      '2027-03-08': { reason: 'Holiday', note: 'Maha Shivaratri' },
-      '2027-03-29': { reason: 'Holiday', note: 'Holi' },
-      '2027-04-02': { reason: 'Holiday', note: 'Good Friday' },
-      '2027-04-14': { reason: 'Holiday', note: 'Tamil New Year / Ambedkar Jayanti' }
+      '2027-03-10': { reason: 'Holiday', note: 'Ramzan' },
+      '2027-03-26': { reason: 'Holiday', note: 'Good Friday' },
+      '2027-04-08': { reason: 'Holiday', note: 'Ugadi' },
+      '2027-04-14': { reason: 'Holiday', note: 'Tamil New Year' },
+      '2027-04-15': { reason: 'Holiday', note: 'Vishu' }
     };
 
     const SATURDAY_SWAPS = {
-      '2026-12-12': { ttDay: 1, label: 'Follows Mon TT' },
-      '2027-01-09': { ttDay: 2, label: 'Follows Tue TT' },
-      '2027-02-06': { ttDay: 3, label: 'Follows Wed TT' },
-      '2027-03-06': { ttDay: 4, label: 'Follows Thu TT' },
-      '2027-04-03': { ttDay: 5, label: 'Follows Fri TT' }
+      '2026-12-05': { ttDay: 2, label: 'Follows Tue TT' },
+      '2026-12-19': { ttDay: 3, label: 'Follows Wed TT' },
+      '2027-01-09': { ttDay: 4, label: 'Follows Thu TT' },
+      '2027-01-30': { ttDay: 5, label: 'Follows Fri TT' },
+      '2027-02-06': { ttDay: 1, label: 'Follows Mon TT • Anokha' },
+      '2027-02-20': { ttDay: 2, label: 'Follows Tue TT' },
+      '2027-03-06': { ttDay: 3, label: 'Follows Wed TT • Maha Shivaratri' },
+      '2027-03-20': { ttDay: 4, label: 'Follows Thu TT • Ugadi Feast' },
+      '2027-04-03': { ttDay: 5, label: 'Follows Fri TT' },
+      '2027-04-17': { ttDay: 1, label: 'Follows Mon TT • End Sem' }
     };
 
     function buildAcademicCalendar() {
